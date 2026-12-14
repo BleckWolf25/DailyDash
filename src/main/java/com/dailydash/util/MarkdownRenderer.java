@@ -12,7 +12,7 @@
  * into beautifully styled JavaFX nodes.
  *
  * @since 08/07/2026
- *
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.util;

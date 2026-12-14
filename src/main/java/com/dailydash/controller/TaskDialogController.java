@@ -5,13 +5,10 @@
  * @author BleckWolf25
  * @license MIT
  *
- * @summary One-phrase summary.
- *
- * @description
- * Detailed explanation of the file's purpose and functionality.
+ * @summary Controller for the task create and edit dialog.
  *
  * @since 07/07/2026
- * @updated 10/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.controller;

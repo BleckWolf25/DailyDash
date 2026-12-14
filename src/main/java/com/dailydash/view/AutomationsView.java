@@ -11,7 +11,7 @@
  * Provides a No-Code Rule Builder and JSON rule syntax editor for creating and managing event-driven automations.
  *
  * @since 08/07/2026
- *
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;

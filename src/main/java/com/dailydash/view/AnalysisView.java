@@ -11,7 +11,7 @@
  * Displays status distribution PieChart, priority BarChart, and project progress comparison.
  *
  * @since 08/07/2026
- *
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;

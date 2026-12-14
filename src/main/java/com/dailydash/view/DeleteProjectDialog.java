@@ -5,13 +5,10 @@
  * @author BleckWolf25
  * @license MIT
  *
- * @summary One-phrase summary.
- *
- * @description
- * Detailed explanation of the file's purpose and functionality.
+ * @summary Confirmation dialog for deleting a project board.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
