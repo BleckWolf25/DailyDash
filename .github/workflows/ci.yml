@@ -7,21 +7,33 @@ on:
       - 'v*'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.editorconfig'
+      - 'data/**'
 
-permissions:
-  contents: write
+# Workflow-level floor: no permissions. Each job opts in to exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: Build & Verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-    - name: Set up JDK 21
-      uses: actions/setup-java@v6
+    - name: Set up JDK 25
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
       with:
         java-version: '25'
         distribution: 'temurin'
@@ -31,16 +43,16 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y xvfb
 
     - name: Run Checkstyle
-      run: mvn checkstyle:check
+      run: ./mvnw -B checkstyle:check
 
     - name: Run Tests
-      run: xvfb-run -a mvn clean test
+      run: xvfb-run -a ./mvnw -B clean test
 
     - name: Package Standalone Fat JAR
-      run: mvn package -DskipTests
+      run: ./mvnw -B package -DskipTests
 
     - name: Upload Shaded JAR Artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with:
         name: DailyDash-Fat-JAR
         path: target/dailydash.jar
@@ -49,29 +61,34 @@ jobs:
     name: Create GitHub Release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
     - name: Download Build Artifact
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with:
         name: DailyDash-Fat-JAR
         path: target/
 
     - name: Extract Release Notes from CHANGELOG
+      env:
+        REF_NAME: ${{ github.ref_name }}
       run: |
         # Extract notes between the first and second ## headers in CHANGELOG.md
         sed -n '/^## \[/,/^## \[/p' CHANGELOG.md | sed '1d;$d' > release_notes.md
         # If empty or not found, fall back to simple header
         if [ ! -s release_notes.md ]; then
-          echo "Release of DailyDash ${{ github.ref_name }}" > release_notes.md
+          echo "Release of DailyDash $REF_NAME" > release_notes.md
         fi
 
     - name: Create GitHub Release & Upload Asset
-      uses: softprops/action-gh-release@v3
+      uses: softprops/action-gh-release@ceb6a26d4ab1ac6773a072d0c1d6130913baae18  # v3.0.6
       with:
         body_path: release_notes.md
         files: |
