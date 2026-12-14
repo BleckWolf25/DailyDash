@@ -1,0 +1,8 @@
+/**
+ * @file [A-Za-z0-9]+\.java
+
+ * @version [0-9]+\.[0-9]+\.[0-9]+
+ * @author BleckWolf25
+ * @license MIT
+
+ * @summary \S.*

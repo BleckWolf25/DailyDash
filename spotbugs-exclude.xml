@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusions for DailyDash.
+  Every exclusion states why the finding is accepted, not just silenced.
+-->
+<FindBugsFilter xmlns="https://github.com/spotbugs/filter/3.0.0">
+
+    <!-- JavaFX observable properties: the accessor MUST return the live property
+         object, or bindings and listeners stop working. This is the JavaFX API
+         contract, not an encapsulation leak. -->
+    <Match>
+        <Class name="com.dailydash.model.Task"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+
+    <!-- Same contract: TableView/list views bind to the live ObservableList. -->
+    <Match>
+        <Class name="com.dailydash.model.TaskList"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+
+    <!-- Dialog result holder: the dialog intentionally hands the caller its live
+         result object after the dialog closes. -->
+    <Match>
+        <Class name="com.dailydash.controller.TaskDialogController"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- The engine intentionally shares the single application-wide TaskDataService. -->
+    <Match>
+        <Class name="com.dailydash.service.AutomationEngine"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+</FindBugsFilter>

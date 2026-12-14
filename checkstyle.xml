@@ -12,6 +12,14 @@
         <property name="fileNamePattern" value="module\-info\.java$"/>
     </module>
 
+    <!-- House-style file header (codestyle/java-header.txt): first 8 lines
+         must be the Javadoc @file/@version/@author/@license/@summary block.
+         Blank template lines match anything (e.g. an optional @description). -->
+    <module name="RegexpHeader">
+        <property name="headerFile" value="${config_loc}/java-header.txt"/>
+        <property name="fileExtensions" value="java"/>
+    </module>
+
     <module name="FileTabCharacter">
         <property name="eachLine" value="true"/>
     </module>
