@@ -27,3 +27,5 @@ replay_pid*
 target/
 *.exe
 *.msi
+# Maven shade plugin generated file
+dependency-reduced-pom.xml
