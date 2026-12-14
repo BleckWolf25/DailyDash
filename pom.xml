@@ -12,9 +12,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Java -->
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <!-- Java: JavaFX 26 requires JDK 24+, so the toolchain targets the JDK 25 LTS -->
+        <maven.compiler.release>25</maven.compiler.release>
 
         <gluonfx.target>host</gluonfx.target>
         <jpackage.type>EXE</jpackage.type>
@@ -26,7 +25,7 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>23.0.2</version>
+            <version>26.0.2</version>
             <scope>compile</scope>
         </dependency>
 
@@ -34,7 +33,7 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>23.0.2</version>
+            <version>26.0.2</version>
             <scope>compile</scope>
         </dependency>
 
@@ -93,8 +92,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.16.0</version>
                 <configuration>
-                    <source>21</source>
-                    <target>21</target>
+                    <release>25</release>
                 </configuration>
             </plugin>
 

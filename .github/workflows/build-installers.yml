@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '25'
   MAVEN_VERSION: '3.9.6'
 
 permissions:
