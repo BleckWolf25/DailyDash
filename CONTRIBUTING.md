@@ -95,30 +95,43 @@ This project is built with **JavaFX**, **Maven**, and **SQLite**.
 
 ### Development Commands
 
-Use the following Maven commands in your project root:
+Use the Maven wrapper (`./mvnw` on Linux/macOS/Git Bash, `mvnw.cmd` on Windows) so
+everyone builds with the pinned Maven version — plain `mvn` also works if you have
+a matching version:
 
 - **Start development server:**
 
   ```bash
-  mvn javafx:run
+  ./mvnw javafx:run
   ```
 
-- **Build standalone executable package:**
+- **Full build with all checks (tests, Checkstyle, SpotBugs, Spotless, jpackage):**
 
   ```bash
-  mvn clean package
+  ./mvnw clean verify
   ```
 
 - **Run all automated tests:**
 
   ```bash
-  mvn clean test
+  ./mvnw clean test
   ```
+
+- **Auto-format code before committing (Spotless):**
+
+  ```bash
+  ./mvnw spotless:apply
+  ```
+
+  `./mvnw verify` fails if formatting, Checkstyle, SpotBugs, or compiler
+  warnings (`-Werror`) are not clean. Every `.java` file must also start with
+  the house-style file header (see `codestyle/java-header.txt`) — Checkstyle
+  enforces it.
 
 - **Package native build via GluonFX:**
 
   ```bash
-  mvn gluonfx:build
+  ./mvnw gluonfx:build
   ```
 
 ---

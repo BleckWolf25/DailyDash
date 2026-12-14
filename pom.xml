@@ -240,13 +240,44 @@
                 </configuration>
             </plugin>
 
-            <!-- Stage only clean fat jar into input folder for jpackage -->
+            <!-- Stage only clean fat jar into input folder for jpackage.
+                 Stale outputs of the previous run are removed at validate so the
+                 (AV-locked) freshly written exe of a prior build has the whole
+                 build duration to unlock, and jpackage never sees "already exists". -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
                 <version>3.1.0</version>
                 <executions>
                     <execution>
+                        <id>clear-jpackage-outputs</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/dist"/>
+                                <!-- jpackage marks the branded DailyDash.exe read-only, which makes
+                                     Java's File.delete() fail. Clear the attribute first (Windows),
+                                     then remove this run's stale outputs so re-runs are idempotent.
+                                     Old files are deleted at validate: by the time jpackage runs the
+                                     whole build has passed, and earlier profile outputs from prior
+                                     CI steps are not needed anymore. -->
+                                <exec executable="cmd" osfamily="windows" failonerror="false">
+                                    <arg value="/c"/>
+                                    <arg value="attrib -r /s /d &quot;${project.build.directory}\dist\*&quot;"/>
+                                </exec>
+                                <delete dir="${project.build.directory}/dist/DailyDash" failonerror="true"/>
+                                <delete>
+                                    <fileset dir="${project.build.directory}/dist"
+                                             includes="DailyDash-${project.version}*"/>
+                                </delete>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stage-jpackage</id>
                         <phase>package</phase>
                         <goals>
                             <goal>run</goal>
@@ -257,20 +288,6 @@
                                 <mkdir dir="${project.build.directory}/jpackage-input"/>
                                 <copy file="${project.build.directory}/dailydash.jar"
                                       tofile="${project.build.directory}/jpackage-input/dailydash.jar"/>
-                                <!-- Remove only this run's stale outputs so package/verify re-runs are
-                                     idempotent (jpackage refuses to overwrite) without deleting other
-                                     profile outputs (EXE/MSI/ZIP) produced by earlier CI steps.
-                                     Retry: AV scanners can hold handles on the freshly written image,
-                                     and a partial delete makes jpackage fail with "already exists". -->
-                                <retry retrycount="3" retrydelay="3000">
-                                    <delete dir="${project.build.directory}/dist/DailyDash" failonerror="true"/>
-                                </retry>
-                                <retry retrycount="3" retrydelay="3000">
-                                    <delete failonerror="true">
-                                        <fileset dir="${project.build.directory}/dist"
-                                                 includes="DailyDash-${project.version}*"/>
-                                    </delete>
-                                </retry>
                             </target>
                         </configuration>
                     </execution>
