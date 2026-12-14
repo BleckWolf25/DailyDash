@@ -14,19 +14,18 @@
 package com.dailydash.service;
 
 // ---------- IMPORTS
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.dailydash.model.Priority;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
 import com.dailydash.util.DatabaseUtil;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Assumptions;
-
 import java.awt.GraphicsEnvironment;
 import java.time.LocalDate;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 // ---------- CLASS:
 public class TaskDataServiceTest {
@@ -43,7 +42,14 @@ public class TaskDataServiceTest {
     @Test
     public void testCrudOperations() {
         // 1. CREATE
-        Task newTask = new Task("Test Task", "Testing CRUD", "Test", Priority.HIGH, LocalDate.now(), Status.TODO);
+        Task newTask =
+                new Task(
+                        "Test Task",
+                        "Testing CRUD",
+                        "Test",
+                        Priority.HIGH,
+                        LocalDate.now(),
+                        Status.TODO);
         service.insertTask(newTask);
 
         // Verify ID was generated
@@ -54,10 +60,8 @@ public class TaskDataServiceTest {
         assertFalse(tasks.isEmpty(), "Task list should not be empty");
 
         // Find our specific task
-        Task retrievedTask = tasks.stream()
-                .filter(t -> t.getId() == newTask.getId())
-                .findFirst()
-                .orElse(null);
+        Task retrievedTask =
+                tasks.stream().filter(t -> t.getId() == newTask.getId()).findFirst().orElse(null);
 
         assertNotNull(retrievedTask, "Should be able to retrieve the inserted task");
         assertEquals("Test Task", retrievedTask.getTitle());
@@ -70,10 +74,11 @@ public class TaskDataServiceTest {
 
         // Read again to verify update
         List<Task> updatedTasks = service.getAllTasks();
-        Task updatedTask = updatedTasks.stream()
-                .filter(t -> t.getId() == retrievedTask.getId())
-                .findFirst()
-                .orElse(null);
+        Task updatedTask =
+                updatedTasks.stream()
+                        .filter(t -> t.getId() == retrievedTask.getId())
+                        .findFirst()
+                        .orElse(null);
 
         assertNotNull(updatedTask);
         assertEquals(Status.IN_PROGRESS, updatedTask.getStatus());
@@ -113,10 +118,22 @@ public class TaskDataServiceTest {
 
         List<com.dailydash.model.Project> updatedProjects = service.getProjects();
         assertEquals(initialCount + 1, updatedProjects.size());
-        assertTrue(updatedProjects.stream().anyMatch(p -> p.getId() == newProjectId && testProjectName.equals(p.getName())));
+        assertTrue(
+                updatedProjects.stream()
+                        .anyMatch(
+                                p ->
+                                        p.getId() == newProjectId
+                                                && testProjectName.equals(p.getName())));
 
         // Test inserting tasks in new project
-        Task taskInProject = new Task("Project Task", "Testing project scope", "Test", Priority.MEDIUM, null, Status.TODO);
+        Task taskInProject =
+                new Task(
+                        "Project Task",
+                        "Testing project scope",
+                        "Test",
+                        Priority.MEDIUM,
+                        null,
+                        Status.TODO);
         taskInProject.setProjectId(newProjectId);
         taskInProject.setPosition(5);
         service.insertTask(taskInProject);
@@ -129,7 +146,9 @@ public class TaskDataServiceTest {
         assertTrue(projectTasks.stream().anyMatch(t -> t.getId() == taskInProject.getId()));
 
         service.deleteProject(newProjectId);
-        assertFalse(defaultTasks.stream().anyMatch(t -> t.getId() == taskInProject.getId()), "Task shouldn't show in default project list");
+        assertFalse(
+                defaultTasks.stream().anyMatch(t -> t.getId() == taskInProject.getId()),
+                "Task shouldn't show in default project list");
 
         // Clean up project
         service.deleteProject(newProjectId);
@@ -152,13 +171,25 @@ public class TaskDataServiceTest {
         taskList.reorderTask(t1, Status.TODO, t2, true);
 
         // After reorder, positions should be t2 (0), t1 (1), t3 (2)
-        List<Task> todoTasks = service.getAllTasks(taskList.getCurrentProjectId()).stream()
-                .filter(t -> t.getStatus() == Status.TODO)
-                .toList();
+        List<Task> todoTasks =
+                service.getAllTasks(taskList.getCurrentProjectId()).stream()
+                        .filter(t -> t.getStatus() == Status.TODO)
+                        .toList();
 
-        int posT2 = todoTasks.stream().filter(t -> t.getId() == t2.getId()).findFirst().get().getPosition();
-        int posT1 = todoTasks.stream().filter(t -> t.getId() == t1.getId()).findFirst().get().getPosition();
-        assertTrue(posT2 < posT1, "t2 position (" + posT2 + ") should be before t1 (" + posT1 + ")");
+        int posT2 =
+                todoTasks.stream()
+                        .filter(t -> t.getId() == t2.getId())
+                        .findFirst()
+                        .get()
+                        .getPosition();
+        int posT1 =
+                todoTasks.stream()
+                        .filter(t -> t.getId() == t1.getId())
+                        .findFirst()
+                        .get()
+                        .getPosition();
+        assertTrue(
+                posT2 < posT1, "t2 position (" + posT2 + ") should be before t1 (" + posT1 + ")");
 
         // Clean up
         service.deleteTask(t1.getId());
@@ -172,11 +203,12 @@ public class TaskDataServiceTest {
         assertTrue(projId > 0);
 
         service.toggleProjectStar(projId, true);
-        boolean isStarred = service.getProjects().stream()
-                .filter(p -> p.getId() == projId)
-                .findFirst()
-                .map(com.dailydash.model.Project::isStarred)
-                .orElse(false);
+        boolean isStarred =
+                service.getProjects().stream()
+                        .filter(p -> p.getId() == projId)
+                        .findFirst()
+                        .map(com.dailydash.model.Project::isStarred)
+                        .orElse(false);
 
         assertTrue(isStarred, "Project should be marked as starred");
 
@@ -186,22 +218,40 @@ public class TaskDataServiceTest {
     @Test
     public void testAutomationEngine() {
         int projId = service.insertProject("Test Automation Board");
-        com.dailydash.model.AutomationRule rule = new com.dailydash.model.AutomationRule(
-                0, projId, "Auto Low Priority on Done",
-                "STATUS_CHANGED", "DONE",
-                "SET_PRIORITY", "LOW",
-                true, "{}"
-        );
+        com.dailydash.model.AutomationRule rule =
+                new com.dailydash.model.AutomationRule(
+                        0,
+                        projId,
+                        "Auto Low Priority on Done",
+                        "STATUS_CHANGED",
+                        "DONE",
+                        "SET_PRIORITY",
+                        "LOW",
+                        true,
+                        "{}");
         service.insertAutomation(rule);
 
-        com.dailydash.model.Task task = new com.dailydash.model.Task("Test Task", "Desc", "General", com.dailydash.model.Priority.HIGH, null, Status.TODO, 0, projId);
+        com.dailydash.model.Task task =
+                new com.dailydash.model.Task(
+                        "Test Task",
+                        "Desc",
+                        "General",
+                        com.dailydash.model.Priority.HIGH,
+                        null,
+                        Status.TODO,
+                        0,
+                        projId);
         service.insertTask(task);
 
-        com.dailydash.service.AutomationEngine engine = new com.dailydash.service.AutomationEngine(service);
+        com.dailydash.service.AutomationEngine engine =
+                new com.dailydash.service.AutomationEngine(service);
         boolean executed = engine.evaluateOnStatusChanged(task, Status.TODO, Status.DONE, null);
 
         assertTrue(executed, "Automation rule should have executed");
-        assertEquals(com.dailydash.model.Priority.LOW, task.getPriority(), "Task priority should be changed to LOW by automations");
+        assertEquals(
+                com.dailydash.model.Priority.LOW,
+                task.getPriority(),
+                "Task priority should be changed to LOW by automations");
 
         // Clean up
         service.deleteTask(task.getId());
@@ -210,7 +260,9 @@ public class TaskDataServiceTest {
 
     @Test
     public void testFxmlLoading() throws Exception {
-        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "Skipping JavaFX FXML loading test in headless environments");
+        Assumptions.assumeFalse(
+                GraphicsEnvironment.isHeadless(),
+                "Skipping JavaFX FXML loading test in headless environments");
 
         try {
             javafx.application.Platform.startup(() -> {});
@@ -219,16 +271,19 @@ public class TaskDataServiceTest {
         }
         java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
         final Exception[] err = new Exception[1];
-        javafx.application.Platform.runLater(() -> {
-            try {
-                javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/fxml/main.fxml"));
-                loader.load();
-            } catch (Exception ex) {
-                err[0] = ex;
-            } finally {
-                latch.countDown();
-            }
-        });
+        javafx.application.Platform.runLater(
+                () -> {
+                    try {
+                        javafx.fxml.FXMLLoader loader =
+                                new javafx.fxml.FXMLLoader(
+                                        getClass().getResource("/fxml/main.fxml"));
+                        loader.load();
+                    } catch (Exception ex) {
+                        err[0] = ex;
+                    } finally {
+                        latch.countDown();
+                    }
+                });
         latch.await(5, java.util.concurrent.TimeUnit.SECONDS);
         if (err[0] != null) {
             err[0].printStackTrace();
@@ -238,12 +293,23 @@ public class TaskDataServiceTest {
 
     @Test
     public void testUrgentPriorityTaskPersistence() {
-        Task urgentTask = new Task("Urgent Task", "ASAP desc", "Work", Priority.URGENT, LocalDate.now(), Status.TODO);
+        Task urgentTask =
+                new Task(
+                        "Urgent Task",
+                        "ASAP desc",
+                        "Work",
+                        Priority.URGENT,
+                        LocalDate.now(),
+                        Status.TODO);
         service.insertTask(urgentTask);
         assertTrue(urgentTask.getId() > 0);
 
         List<Task> tasks = service.getAllTasks();
-        Task retrieved = tasks.stream().filter(t -> t.getId() == urgentTask.getId()).findFirst().orElse(null);
+        Task retrieved =
+                tasks.stream()
+                        .filter(t -> t.getId() == urgentTask.getId())
+                        .findFirst()
+                        .orElse(null);
         assertNotNull(retrieved);
         assertEquals(Priority.URGENT, retrieved.getPriority());
 
@@ -253,7 +319,8 @@ public class TaskDataServiceTest {
 
     @Test
     public void testIconUtilThemeAwareness() {
-        javafx.scene.layout.Region icon = com.dailydash.util.IconUtil.getIcon("HOME", 16, "custom-style");
+        javafx.scene.layout.Region icon =
+                com.dailydash.util.IconUtil.getIcon("HOME", 16, "custom-style");
         assertNotNull(icon);
         assertTrue(icon.getStyleClass().contains("vector-icon"));
         assertTrue(icon.getStyleClass().contains("custom-style"));

@@ -15,13 +15,12 @@ package com.dailydash;
 
 // ---------- IMPORTS
 import com.dailydash.util.DatabaseUtil;
+import java.net.URL;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import java.net.URL;
 
 // ---------- CLASS: Main
 public class Main extends Application {
@@ -32,8 +31,9 @@ public class Main extends Application {
         // Load the main FXML layout from the resources folder
         URL fxmlLocation = getClass().getResource("/fxml/main.fxml");
         if (fxmlLocation == null) {
-            System.err.println("Error: Could not find /fxml/main.fxml");
-            System.exit(1);
+            // Let the Launcher catch this and show the startup-error dialog instead of killing the
+            // JVM
+            throw new IllegalStateException("Could not find /fxml/main.fxml on the classpath");
         }
 
         FXMLLoader loader = new FXMLLoader(fxmlLocation);
@@ -47,7 +47,11 @@ public class Main extends Application {
 
         primaryStage.setTitle("DailyDash - Task Manager");
         try {
-            primaryStage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/images/logo.png")));
+            primaryStage
+                    .getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    getClass().getResourceAsStream("/images/logo.png")));
         } catch (Exception e) {
             System.err.println("Could not load application icon: " + e.getMessage());
         }

@@ -11,7 +11,7 @@
  * Represents an event rule with a Trigger condition and an Action sequence.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.model;
@@ -32,8 +32,16 @@ public class AutomationRule {
         this.enabled = true;
     }
 
-    public AutomationRule(int id, int projectId, String name, String triggerType, String triggerValue,
-                          String actionType, String actionValue, boolean enabled, String ruleJson) {
+    public AutomationRule(
+            int id,
+            int projectId,
+            String name,
+            String triggerType,
+            String triggerValue,
+            String actionType,
+            String actionValue,
+            boolean enabled,
+            String ruleJson) {
         this.id = id;
         this.projectId = projectId;
         this.name = name;

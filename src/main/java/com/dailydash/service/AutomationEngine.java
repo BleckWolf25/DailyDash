@@ -23,7 +23,6 @@ import com.dailydash.model.Priority;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
 import com.dailydash.model.TaskList;
-
 import java.util.List;
 
 // ---------- CLASS: AutomationEngine
@@ -38,7 +37,8 @@ public class AutomationEngine {
         return evaluateRules(task, "TASK_CREATED", task.getStatus().name(), taskList);
     }
 
-    public boolean evaluateOnStatusChanged(Task task, Status oldStatus, Status newStatus, TaskList taskList) {
+    public boolean evaluateOnStatusChanged(
+            Task task, Status oldStatus, Status newStatus, TaskList taskList) {
         return evaluateRules(task, "STATUS_CHANGED", newStatus.name(), taskList);
     }
 
@@ -46,7 +46,8 @@ public class AutomationEngine {
         return evaluateRules(task, "TASK_UPDATED", task.getStatus().name(), taskList);
     }
 
-    public boolean evaluateRules(Task task, String eventType, String eventValue, TaskList taskList) {
+    public boolean evaluateRules(
+            Task task, String eventType, String eventValue, TaskList taskList) {
         if (task == null) {
             return false;
         }
@@ -78,19 +79,25 @@ public class AutomationEngine {
         return modified;
     }
 
-    private boolean matchesTrigger(Task task, AutomationRule rule, String eventType, String eventValue) {
+    private boolean matchesTrigger(
+            Task task, AutomationRule rule, String eventType, String eventValue) {
         String triggerType = rule.getTriggerType();
         String triggerVal = rule.getTriggerValue();
 
         if ("STATUS_CHANGED".equalsIgnoreCase(triggerType)) {
-            if (!"STATUS_CHANGED".equalsIgnoreCase(eventType) && !"TASK_CREATED".equalsIgnoreCase(eventType)) {
+            if (!"STATUS_CHANGED".equalsIgnoreCase(eventType)
+                    && !"TASK_CREATED".equalsIgnoreCase(eventType)) {
                 return false;
             }
-            return "ANY".equalsIgnoreCase(triggerVal) || (triggerVal != null && (triggerVal.equalsIgnoreCase(eventValue) || triggerVal.equalsIgnoreCase(task.getStatus().name())));
+            return "ANY".equalsIgnoreCase(triggerVal)
+                    || (triggerVal != null
+                            && (triggerVal.equalsIgnoreCase(eventValue)
+                                    || triggerVal.equalsIgnoreCase(task.getStatus().name())));
         } else if ("TASK_CREATED".equalsIgnoreCase(triggerType)) {
             return "TASK_CREATED".equalsIgnoreCase(eventType);
         } else if ("PRIORITY_IS".equalsIgnoreCase(triggerType)) {
-            return task.getPriority() != null && task.getPriority().name().equalsIgnoreCase(triggerVal);
+            return task.getPriority() != null
+                    && task.getPriority().name().equalsIgnoreCase(triggerVal);
         } else if ("CATEGORY_IS".equalsIgnoreCase(triggerType)) {
             return task.getCategory() != null && task.getCategory().equalsIgnoreCase(triggerVal);
         }

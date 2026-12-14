@@ -11,7 +11,7 @@
  * Displays a task's full Markdown description, metadata badges, and allows transitioning to edit mode.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.controller;
@@ -40,8 +40,13 @@ public class TaskDetailDialog {
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Task Details: " + task.getTitle());
         try {
-            stage.getIcons().add(new javafx.scene.image.Image(TaskDetailDialog.class.getResourceAsStream("/images/logo.png")));
-        } catch (Exception ignored) {}
+            stage.getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    TaskDetailDialog.class.getResourceAsStream(
+                                            "/images/logo.png")));
+        } catch (Exception ignored) {
+        }
 
         BorderPane root = new BorderPane();
         root.getStyleClass().add("detail-dialog-root");
@@ -56,10 +61,14 @@ public class TaskDetailDialog {
         titleLabel.getStyleClass().add("detail-title");
 
         Label priorityBadge = new Label(task.getPriority().name());
-        priorityBadge.getStyleClass().addAll("tag-badge", "priority-" + task.getPriority().name().toLowerCase());
+        priorityBadge
+                .getStyleClass()
+                .addAll("tag-badge", "priority-" + task.getPriority().name().toLowerCase());
 
         Label statusBadge = new Label(task.getStatus().name().replace("_", " "));
-        statusBadge.getStyleClass().addAll("tag-badge", "status-" + task.getStatus().name().toLowerCase());
+        statusBadge
+                .getStyleClass()
+                .addAll("tag-badge", "status-" + task.getStatus().name().toLowerCase());
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
@@ -73,10 +82,20 @@ public class TaskDetailDialog {
         HBox metadataRow = new HBox(24);
         metadataRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label catLabel = new Label("Category: " + (task.getCategory() != null && !task.getCategory().isEmpty() ? task.getCategory() : "General"));
+        Label catLabel =
+                new Label(
+                        "Category: "
+                                + (task.getCategory() != null && !task.getCategory().isEmpty()
+                                        ? task.getCategory()
+                                        : "General"));
         catLabel.getStyleClass().add("detail-metadata");
 
-        Label dueLabel = new Label("Due Date: " + (task.getDueDate() != null ? task.getDueDate().toString() : "No Due Date"));
+        Label dueLabel =
+                new Label(
+                        "Due Date: "
+                                + (task.getDueDate() != null
+                                        ? task.getDueDate().toString()
+                                        : "No Due Date"));
         dueLabel.getStyleClass().add("detail-metadata");
 
         metadataRow.getChildren().addAll(catLabel, dueLabel);
@@ -105,12 +124,13 @@ public class TaskDetailDialog {
         Button editButton = new Button("Edit Task");
         editButton.setGraphic(com.dailydash.util.IconUtil.getIcon("EDIT", 14));
         editButton.getStyleClass().add("primary-btn");
-        editButton.setOnAction(e -> {
-            stage.close();
-            if (onEditRequested != null) {
-                onEditRequested.run();
-            }
-        });
+        editButton.setOnAction(
+                e -> {
+                    stage.close();
+                    if (onEditRequested != null) {
+                        onEditRequested.run();
+                    }
+                });
 
         Button closeButton = new Button("Close");
         closeButton.getStyleClass().add("btn-secondary");
@@ -120,7 +140,8 @@ public class TaskDetailDialog {
         root.setBottom(bottomBar);
 
         Scene scene = new Scene(root, 640, 480);
-        scene.getStylesheets().add(TaskDetailDialog.class.getResource("/css/styles.css").toExternalForm());
+        scene.getStylesheets()
+                .add(TaskDetailDialog.class.getResource("/css/styles.css").toExternalForm());
         stage.setScene(scene);
         stage.showAndWait();
     }

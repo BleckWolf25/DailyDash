@@ -20,6 +20,7 @@ package com.dailydash.view;
 import com.dailydash.model.AutomationRule;
 import com.dailydash.model.Project;
 import com.dailydash.service.TaskDataService;
+import java.util.List;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -34,12 +35,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-import java.util.List;
-
 // ---------- CLASS: AutomationsView
 public class AutomationsView {
 
-    public static ScrollPane build(Project activeProject, TaskDataService dataService, Runnable onRefresh) {
+    public static ScrollPane build(
+            Project activeProject, TaskDataService dataService, Runnable onRefresh) {
         VBox root = new VBox(24);
         root.setPadding(new Insets(28));
         root.getStyleClass().add("page-container");
@@ -48,7 +48,8 @@ public class AutomationsView {
         VBox headerBox = new VBox(4);
         Label title = new Label("Event-Driven Automations (" + activeProject.getName() + ")");
         title.getStyleClass().add("page-title");
-        Label subtitle = new Label("Build Event-Driven automation rules to eliminate repetitive tasks.");
+        Label subtitle =
+                new Label("Build Event-Driven automation rules to eliminate repetitive tasks.");
         subtitle.getStyleClass().add("page-subtitle");
         headerBox.getChildren().addAll(title, subtitle);
 
@@ -67,7 +68,9 @@ public class AutomationsView {
         whenLabel.getStyleClass().add("rule-keyword");
 
         ComboBox<String> triggerTypeBox = new ComboBox<>();
-        triggerTypeBox.getItems().addAll("STATUS_CHANGED", "TASK_CREATED", "PRIORITY_IS", "CATEGORY_IS");
+        triggerTypeBox
+                .getItems()
+                .addAll("STATUS_CHANGED", "TASK_CREATED", "PRIORITY_IS", "CATEGORY_IS");
         triggerTypeBox.setValue("STATUS_CHANGED");
 
         TextField triggerValueField = new TextField("DONE");
@@ -78,14 +81,23 @@ public class AutomationsView {
         thenLabel.getStyleClass().add("rule-keyword");
 
         ComboBox<String> actionTypeBox = new ComboBox<>();
-        actionTypeBox.getItems().addAll("SET_PRIORITY", "SET_STATUS", "APPEND_TITLE", "SET_CATEGORY");
+        actionTypeBox
+                .getItems()
+                .addAll("SET_PRIORITY", "SET_STATUS", "APPEND_TITLE", "SET_CATEGORY");
         actionTypeBox.setValue("SET_PRIORITY");
 
         TextField actionValueField = new TextField("LOW");
         actionValueField.setPromptText("Action value (e.g. LOW)");
         actionValueField.setPrefWidth(130);
 
-        ruleRow.getChildren().addAll(whenLabel, triggerTypeBox, triggerValueField, thenLabel, actionTypeBox, actionValueField);
+        ruleRow.getChildren()
+                .addAll(
+                        whenLabel,
+                        triggerTypeBox,
+                        triggerValueField,
+                        thenLabel,
+                        actionTypeBox,
+                        actionValueField);
 
         HBox nameAndAddRow = new HBox(12);
         nameAndAddRow.setAlignment(Pos.CENTER_LEFT);
@@ -97,24 +109,42 @@ public class AutomationsView {
         Button addRuleBtn = new Button("Create Rule");
         addRuleBtn.getStyleClass().add("primary-btn");
         addRuleBtn.setGraphic(com.dailydash.util.IconUtil.getIcon("PLUS", 14));
-        addRuleBtn.setOnAction(e -> {
-            String name = ruleNameField.getText().trim();
-            if (name.isEmpty()) {
-                name = "Rule: When " + triggerTypeBox.getValue() + " -> " + actionTypeBox.getValue();
-            }
-            String json = "{\"trigger\":\"" + triggerTypeBox.getValue() + "\",\"triggerValue\":\"" + triggerValueField.getText() +
-                    "\",\"action\":\"" + actionTypeBox.getValue() + "\",\"actionValue\":\"" + actionValueField.getText() + "\"}";
+        addRuleBtn.setOnAction(
+                e -> {
+                    String name = ruleNameField.getText().trim();
+                    if (name.isEmpty()) {
+                        name =
+                                "Rule: When "
+                                        + triggerTypeBox.getValue()
+                                        + " -> "
+                                        + actionTypeBox.getValue();
+                    }
+                    String json =
+                            "{\"trigger\":\""
+                                    + triggerTypeBox.getValue()
+                                    + "\",\"triggerValue\":\""
+                                    + triggerValueField.getText()
+                                    + "\",\"action\":\""
+                                    + actionTypeBox.getValue()
+                                    + "\",\"actionValue\":\""
+                                    + actionValueField.getText()
+                                    + "\"}";
 
-            AutomationRule rule = new AutomationRule(
-                    0, activeProject.getId(), name,
-                    triggerTypeBox.getValue(), triggerValueField.getText().trim(),
-                    actionTypeBox.getValue(), actionValueField.getText().trim(),
-                    true, json
-            );
+                    AutomationRule rule =
+                            new AutomationRule(
+                                    0,
+                                    activeProject.getId(),
+                                    name,
+                                    triggerTypeBox.getValue(),
+                                    triggerValueField.getText().trim(),
+                                    actionTypeBox.getValue(),
+                                    actionValueField.getText().trim(),
+                                    true,
+                                    json);
 
-            dataService.insertAutomation(rule);
-            onRefresh.run();
-        });
+                    dataService.insertAutomation(rule);
+                    onRefresh.run();
+                });
 
         nameAndAddRow.getChildren().addAll(ruleNameField, addRuleBtn);
         builderBox.getChildren().addAll(builderTitle, ruleRow, nameAndAddRow);
@@ -127,7 +157,9 @@ public class AutomationsView {
         Label jsonTitle = new Label("Advanced JSON Rule Syntax Editor");
         jsonTitle.getStyleClass().add("section-subtitle");
 
-        TextArea jsonEditor = new TextArea("{\n  \"name\": \"Custom Advanced Rule\",\n  \"trigger_type\": \"STATUS_CHANGED\",\n  \"trigger_value\": \"DONE\",\n  \"action_type\": \"APPEND_TITLE\",\n  \"action_value\": \"[ARCHIVED]\"\n}");
+        TextArea jsonEditor =
+                new TextArea(
+                        "{\n  \"name\": \"Custom Advanced Rule\",\n  \"trigger_type\": \"STATUS_CHANGED\",\n  \"trigger_value\": \"DONE\",\n  \"action_type\": \"APPEND_TITLE\",\n  \"action_value\": \"[ARCHIVED]\"\n}");
         jsonEditor.setPrefRowCount(16);
         jsonEditor.setPrefHeight(340);
         jsonEditor.getStyleClass().add("json-editor-area");
@@ -135,18 +167,24 @@ public class AutomationsView {
         Button importJsonBtn = new Button("Import Rule from JSON");
         importJsonBtn.getStyleClass().add("btn-secondary");
         importJsonBtn.setGraphic(com.dailydash.util.IconUtil.getIcon("IMPORT", 14));
-        importJsonBtn.setOnAction(e -> {
-            // Simple parse for user rule
-            String text = jsonEditor.getText();
-            AutomationRule rule = new AutomationRule(
-                    0, activeProject.getId(), "Custom JSON Rule",
-                    "STATUS_CHANGED", "DONE",
-                    "APPEND_TITLE", "[ARCHIVED]",
-                    true, text
-            );
-            dataService.insertAutomation(rule);
-            onRefresh.run();
-        });
+        importJsonBtn.setOnAction(
+                e -> {
+                    // Simple parse for user rule
+                    String text = jsonEditor.getText();
+                    AutomationRule rule =
+                            new AutomationRule(
+                                    0,
+                                    activeProject.getId(),
+                                    "Custom JSON Rule",
+                                    "STATUS_CHANGED",
+                                    "DONE",
+                                    "APPEND_TITLE",
+                                    "[ARCHIVED]",
+                                    true,
+                                    text);
+                    dataService.insertAutomation(rule);
+                    onRefresh.run();
+                });
 
         jsonSection.getChildren().addAll(jsonTitle, jsonEditor, importJsonBtn);
 
@@ -175,7 +213,8 @@ public class AutomationsView {
         return scrollPane;
     }
 
-    private static HBox buildRuleCard(AutomationRule r, TaskDataService dataService, Runnable onRefresh) {
+    private static HBox buildRuleCard(
+            AutomationRule r, TaskDataService dataService, Runnable onRefresh) {
         HBox card = new HBox(16);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(14, 18, 14, 18));
@@ -185,7 +224,17 @@ public class AutomationsView {
         Label name = new Label(r.getName());
         name.getStyleClass().add("rule-card-name");
 
-        Label desc = new Label("When " + r.getTriggerType() + " (" + r.getTriggerValue() + ") → Then " + r.getActionType() + " (" + r.getActionValue() + ")");
+        Label desc =
+                new Label(
+                        "When "
+                                + r.getTriggerType()
+                                + " ("
+                                + r.getTriggerValue()
+                                + ") → Then "
+                                + r.getActionType()
+                                + " ("
+                                + r.getActionValue()
+                                + ")");
         desc.getStyleClass().add("rule-card-desc");
 
         info.getChildren().addAll(name, desc);
@@ -195,17 +244,19 @@ public class AutomationsView {
 
         CheckBox enableCheck = new CheckBox("Enabled");
         enableCheck.setSelected(r.isEnabled());
-        enableCheck.setOnAction(e -> {
-            r.setEnabled(enableCheck.isSelected());
-            dataService.updateAutomation(r);
-        });
+        enableCheck.setOnAction(
+                e -> {
+                    r.setEnabled(enableCheck.isSelected());
+                    dataService.updateAutomation(r);
+                });
 
         Button delBtn = new Button("Delete");
         delBtn.getStyleClass().add("icon-delete-button");
-        delBtn.setOnAction(e -> {
-            dataService.deleteAutomation(r.getId());
-            onRefresh.run();
-        });
+        delBtn.setOnAction(
+                e -> {
+                    dataService.deleteAutomation(r.getId());
+                    onRefresh.run();
+                });
 
         card.getChildren().addAll(info, spacer, enableCheck, delBtn);
         return card;

@@ -18,6 +18,9 @@ import com.dailydash.model.Priority;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
 import com.dailydash.model.TaskList;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -26,11 +29,10 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.VBox;
 
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-
 // ---------- CLASS: TaskCell
+// this-escape: the constructor registers drag-and-drop handlers on this cell,
+// which JavaFX requires; the cell is inert until the ListView puts it in use
+@SuppressWarnings("this-escape")
 public class TaskCell extends ListCell<Task> {
 
     private static final DateTimeFormatter DUE_DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d");
@@ -63,91 +65,109 @@ public class TaskCell extends ListCell<Task> {
         }
 
         // Keep the Drag-and-Drop functionality
-        setOnDragDetected(event -> {
-            if (getItem() == null) {
-                return;
-            }
-            Dragboard dragboard = startDragAndDrop(TransferMode.MOVE);
-            ClipboardContent content = new ClipboardContent();
-            content.putString(String.valueOf(getItem().getId()));
-            dragboard.setContent(content);
-            event.consume();
-        });
+        setOnDragDetected(
+                event -> {
+                    if (getItem() == null) {
+                        return;
+                    }
+                    Dragboard dragboard = startDragAndDrop(TransferMode.MOVE);
+                    ClipboardContent content = new ClipboardContent();
+                    content.putString(String.valueOf(getItem().getId()));
+                    dragboard.setContent(content);
+                    event.consume();
+                });
 
-        setOnDragOver(event -> {
-            if (event.getDragboard().hasString()) {
-                try {
-                    int draggedId = Integer.parseInt(event.getDragboard().getString());
-                    Task draggedTask = taskList.getTaskById(draggedId);
-                    if (draggedTask != null) {
-                        if (getItem() == null) {
-                            event.acceptTransferModes(TransferMode.MOVE);
-                        } else if (getItem().getId() != draggedId) {
-                            event.acceptTransferModes(TransferMode.MOVE);
-                            if (cardRoot != null) {
-                                boolean placeAfter = event.getY() >= (getHeight() / 2.0);
-                                cardRoot.getStyleClass().removeAll("drop-above", "drop-below");
-                                cardRoot.getStyleClass().add(placeAfter ? "drop-below" : "drop-above");
+        setOnDragOver(
+                event -> {
+                    if (event.getDragboard().hasString()) {
+                        try {
+                            int draggedId = Integer.parseInt(event.getDragboard().getString());
+                            Task draggedTask = taskList.getTaskById(draggedId);
+                            if (draggedTask != null) {
+                                if (getItem() == null) {
+                                    event.acceptTransferModes(TransferMode.MOVE);
+                                } else if (getItem().getId() != draggedId) {
+                                    event.acceptTransferModes(TransferMode.MOVE);
+                                    if (cardRoot != null) {
+                                        boolean placeAfter = event.getY() >= (getHeight() / 2.0);
+                                        cardRoot.getStyleClass()
+                                                .removeAll("drop-above", "drop-below");
+                                        cardRoot.getStyleClass()
+                                                .add(placeAfter ? "drop-below" : "drop-above");
+                                    }
+                                }
                             }
+                        } catch (NumberFormatException e) {
+                            // Ignore
                         }
                     }
-                } catch (NumberFormatException e) {
-                    // Ignore
-                }
-            }
-            event.consume();
-        });
+                    event.consume();
+                });
 
-        setOnDragEntered(event -> {
-            if (event.getDragboard().hasString()) {
-                try {
-                    int draggedId = Integer.parseInt(event.getDragboard().getString());
-                    if (getItem() != null && getItem().getId() != draggedId && cardRoot != null) {
-                        cardRoot.getStyleClass().add("task-card-drag-over");
-                    }
-                } catch (NumberFormatException e) {
-                    // Ignore
-                }
-            }
-            event.consume();
-        });
-
-        setOnDragExited(event -> {
-            if (cardRoot != null) {
-                cardRoot.getStyleClass().removeAll("task-card-drag-over", "drop-above", "drop-below");
-            }
-            event.consume();
-        });
-
-        setOnDragDropped(event -> {
-            Dragboard db = event.getDragboard();
-            boolean success = false;
-            if (db.hasString()) {
-                try {
-                    int draggedId = Integer.parseInt(db.getString());
-                    Task draggedTask = taskList.getTaskById(draggedId);
-                    Task targetTask = getItem();
-                    if (draggedTask != null) {
-                        if (targetTask == null) {
-                            Status targetStatus = columnStatus != null ? columnStatus : draggedTask.getStatus();
-                            taskList.reorderTask(draggedTask, targetStatus, null, false);
-                            success = true;
-                        } else if (draggedTask.getId() != targetTask.getId()) {
-                            boolean placeAfter = event.getY() >= (getHeight() / 2.0);
-                            taskList.reorderTask(draggedTask, targetTask.getStatus(), targetTask, placeAfter);
-                            success = true;
+        setOnDragEntered(
+                event -> {
+                    if (event.getDragboard().hasString()) {
+                        try {
+                            int draggedId = Integer.parseInt(event.getDragboard().getString());
+                            if (getItem() != null
+                                    && getItem().getId() != draggedId
+                                    && cardRoot != null) {
+                                cardRoot.getStyleClass().add("task-card-drag-over");
+                            }
+                        } catch (NumberFormatException e) {
+                            // Ignore
                         }
                     }
-                } catch (NumberFormatException e) {
-                    // Ignore
-                }
-            }
-            if (cardRoot != null) {
-                cardRoot.getStyleClass().removeAll("task-card-drag-over", "drop-above", "drop-below");
-            }
-            event.setDropCompleted(success);
-            event.consume();
-        });
+                    event.consume();
+                });
+
+        setOnDragExited(
+                event -> {
+                    if (cardRoot != null) {
+                        cardRoot.getStyleClass()
+                                .removeAll("task-card-drag-over", "drop-above", "drop-below");
+                    }
+                    event.consume();
+                });
+
+        setOnDragDropped(
+                event -> {
+                    Dragboard db = event.getDragboard();
+                    boolean success = false;
+                    if (db.hasString()) {
+                        try {
+                            int draggedId = Integer.parseInt(db.getString());
+                            Task draggedTask = taskList.getTaskById(draggedId);
+                            Task targetTask = getItem();
+                            if (draggedTask != null) {
+                                if (targetTask == null) {
+                                    Status targetStatus =
+                                            columnStatus != null
+                                                    ? columnStatus
+                                                    : draggedTask.getStatus();
+                                    taskList.reorderTask(draggedTask, targetStatus, null, false);
+                                    success = true;
+                                } else if (draggedTask.getId() != targetTask.getId()) {
+                                    boolean placeAfter = event.getY() >= (getHeight() / 2.0);
+                                    taskList.reorderTask(
+                                            draggedTask,
+                                            targetTask.getStatus(),
+                                            targetTask,
+                                            placeAfter);
+                                    success = true;
+                                }
+                            }
+                        } catch (NumberFormatException e) {
+                            // Ignore
+                        }
+                    }
+                    if (cardRoot != null) {
+                        cardRoot.getStyleClass()
+                                .removeAll("task-card-drag-over", "drop-above", "drop-below");
+                    }
+                    event.setDropCompleted(success);
+                    event.consume();
+                });
     }
 
     @Override
@@ -171,7 +191,9 @@ public class TaskCell extends ListCell<Task> {
 
     // Colors the category chip based on common keywords, falling back to a neutral tag.
     private void applyCategoryStyle(String category) {
-        categoryTag.getStyleClass().removeAll("tag-feature", "tag-bug", "tag-uiux", "tag-devops", "tag-default");
+        categoryTag
+                .getStyleClass()
+                .removeAll("tag-feature", "tag-bug", "tag-uiux", "tag-devops", "tag-default");
 
         String key = category == null ? "" : category.trim().toLowerCase();
         String styleClass;
@@ -195,7 +217,9 @@ public class TaskCell extends ListCell<Task> {
 
     // Color-codes the priority chip to match the reference design (red/teal/gray).
     private void applyPriorityStyle(Priority priority) {
-        priorityLabel.getStyleClass().removeAll("priority-high", "priority-medium", "priority-low", "priority-urgent");
+        priorityLabel
+                .getStyleClass()
+                .removeAll("priority-high", "priority-medium", "priority-low", "priority-urgent");
         if (priority == null) {
             priorityLabel.setText("");
             return;

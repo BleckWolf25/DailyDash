@@ -15,5 +15,8 @@ package com.dailydash.model;
 
 // ---------- ENUM
 public enum Priority {
-    LOW, MEDIUM, HIGH, URGENT
+    LOW,
+    MEDIUM,
+    HIGH,
+    URGENT
 }

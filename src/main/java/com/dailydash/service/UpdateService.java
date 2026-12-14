@@ -12,14 +12,12 @@
  * and if a newer version is available, it downloads the release asset and launches the installer.
  *
  * @since 09/07/2026
- * @updated 10/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.service;
 
 // ---------- IMPORTS
-import javafx.application.Platform;
-
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,13 +28,15 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 
 // ---------- CLASS: UpdateService
 public class UpdateService {
 
     public static final String CURRENT_VERSION = "1.0.0";
     public static final String GITHUB_REPO = "BleckWolf25/DailyDash";
-    private static final String LATEST_RELEASE_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
+    private static final String LATEST_RELEASE_URL =
+            "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
 
     public static class ReleaseInfo {
         public final String version;
@@ -45,7 +45,12 @@ public class UpdateService {
         public final String downloadUrl;
         public final String assetName;
 
-        public ReleaseInfo(String version, String tagName, String releaseNotes, String downloadUrl, String assetName) {
+        public ReleaseInfo(
+                String version,
+                String tagName,
+                String releaseNotes,
+                String downloadUrl,
+                String assetName) {
             this.version = version;
             this.tagName = tagName;
             this.releaseNotes = releaseNotes;
@@ -57,19 +62,31 @@ public class UpdateService {
     /**
      * Checks GitHub for the latest release asynchronously.
      */
-    public static void checkForUpdatesAsync(Consumer<ReleaseInfo> onUpdateAvailable, Consumer<String> onNoUpdateOrError) {
-        Thread thread = new Thread(() -> {
-            try {
-                ReleaseInfo info = fetchLatestRelease();
-                if (info != null && isNewerVersion(info.version, CURRENT_VERSION)) {
-                    Platform.runLater(() -> onUpdateAvailable.accept(info));
-                } else {
-                    Platform.runLater(() -> onNoUpdateOrError.accept("DailyDash is up to date (v" + CURRENT_VERSION + ")."));
-                }
-            } catch (Exception e) {
-                Platform.runLater(() -> onNoUpdateOrError.accept("Could not check for updates: " + e.getMessage()));
-            }
-        });
+    public static void checkForUpdatesAsync(
+            Consumer<ReleaseInfo> onUpdateAvailable, Consumer<String> onNoUpdateOrError) {
+        Thread thread =
+                new Thread(
+                        () -> {
+                            try {
+                                ReleaseInfo info = fetchLatestRelease();
+                                if (info != null && isNewerVersion(info.version, CURRENT_VERSION)) {
+                                    Platform.runLater(() -> onUpdateAvailable.accept(info));
+                                } else {
+                                    Platform.runLater(
+                                            () ->
+                                                    onNoUpdateOrError.accept(
+                                                            "DailyDash is up to date (v"
+                                                                    + CURRENT_VERSION
+                                                                    + ")."));
+                                }
+                            } catch (Exception e) {
+                                Platform.runLater(
+                                        () ->
+                                                onNoUpdateOrError.accept(
+                                                        "Could not check for updates: "
+                                                                + e.getMessage()));
+                            }
+                        });
         thread.setDaemon(true);
         thread.start();
     }
@@ -87,7 +104,8 @@ public class UpdateService {
         }
 
         String json;
-        try (InputStream in = conn.getInputStream(); Scanner scanner = new Scanner(in, StandardCharsets.UTF_8.name())) {
+        try (InputStream in = conn.getInputStream();
+                Scanner scanner = new Scanner(in, StandardCharsets.UTF_8.name())) {
             json = scanner.useDelimiter("\\A").hasNext() ? scanner.next() : "";
         }
 
@@ -96,7 +114,8 @@ public class UpdateService {
             return null;
         }
 
-        String cleanVersion = tagName.startsWith("v") || tagName.startsWith("V") ? tagName.substring(1) : tagName;
+        String cleanVersion =
+                tagName.startsWith("v") || tagName.startsWith("V") ? tagName.substring(1) : tagName;
         String body = extractJsonField(json, "body");
         if (body == null) {
             body = "New version available on GitHub.";
@@ -127,7 +146,10 @@ public class UpdateService {
                 if (lower.endsWith(ext1) || lower.endsWith(ext2)) {
                     downloadUrl = candidateUrl;
                     int slash = candidateUrl.lastIndexOf('/');
-                    assetName = slash >= 0 ? candidateUrl.substring(slash + 1) : "DailyDash-Update" + ext1;
+                    assetName =
+                            slash >= 0
+                                    ? candidateUrl.substring(slash + 1)
+                                    : "DailyDash-Update" + ext1;
                     break;
                 }
             }
@@ -197,54 +219,64 @@ public class UpdateService {
     /**
      * Downloads the release asset and launches the installer.
      */
-    public static void downloadAndInstallAsync(ReleaseInfo release, Consumer<Double> progressCallback, Runnable onSuccess, Consumer<Exception> onError) {
-        Thread thread = new Thread(() -> {
-            try {
-                URL url = URI.create(release.downloadUrl).toURL();
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestProperty("User-Agent", "DailyDash-App");
-                conn.setInstanceFollowRedirects(true);
-                conn.connect();
+    public static void downloadAndInstallAsync(
+            ReleaseInfo release,
+            Consumer<Double> progressCallback,
+            Runnable onSuccess,
+            Consumer<Exception> onError) {
+        Thread thread =
+                new Thread(
+                        () -> {
+                            try {
+                                URL url = URI.create(release.downloadUrl).toURL();
+                                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                                conn.setRequestProperty("User-Agent", "DailyDash-App");
+                                conn.setInstanceFollowRedirects(true);
+                                conn.connect();
 
-                int status = conn.getResponseCode();
-                if (status == HttpURLConnection.HTTP_MOVED_TEMP || status == HttpURLConnection.HTTP_MOVED_PERM || status == HttpURLConnection.HTTP_SEE_OTHER) {
-                    String newUrl = conn.getHeaderField("Location");
-                    url = URI.create(newUrl).toURL();
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setRequestProperty("User-Agent", "DailyDash-App");
-                    conn.connect();
-                }
+                                int status = conn.getResponseCode();
+                                if (status == HttpURLConnection.HTTP_MOVED_TEMP
+                                        || status == HttpURLConnection.HTTP_MOVED_PERM
+                                        || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                                    String newUrl = conn.getHeaderField("Location");
+                                    url = URI.create(newUrl).toURL();
+                                    conn = (HttpURLConnection) url.openConnection();
+                                    conn.setRequestProperty("User-Agent", "DailyDash-App");
+                                    conn.connect();
+                                }
 
-                int contentLength = conn.getContentLength();
-                File tempDir = new File(System.getProperty("java.io.tmpdir"));
-                File targetFile = new File(tempDir, release.assetName);
+                                int contentLength = conn.getContentLength();
+                                File tempDir = new File(System.getProperty("java.io.tmpdir"));
+                                File targetFile = new File(tempDir, release.assetName);
 
-                try (InputStream in = new BufferedInputStream(conn.getInputStream());
-                     FileOutputStream out = new FileOutputStream(targetFile)) {
+                                try (InputStream in =
+                                                new BufferedInputStream(conn.getInputStream());
+                                        FileOutputStream out = new FileOutputStream(targetFile)) {
 
-                    byte[] buffer = new byte[8192];
-                    long totalRead = 0;
-                    int read;
-                    while ((read = in.read(buffer)) != -1) {
-                        out.write(buffer, 0, read);
-                        totalRead += read;
-                        if (contentLength > 0) {
-                            double progress = (double) totalRead / contentLength;
-                            Platform.runLater(() -> progressCallback.accept(progress));
-                        }
-                    }
-                }
+                                    byte[] buffer = new byte[8192];
+                                    long totalRead = 0;
+                                    int read;
+                                    while ((read = in.read(buffer)) != -1) {
+                                        out.write(buffer, 0, read);
+                                        totalRead += read;
+                                        if (contentLength > 0) {
+                                            double progress = (double) totalRead / contentLength;
+                                            Platform.runLater(
+                                                    () -> progressCallback.accept(progress));
+                                        }
+                                    }
+                                }
 
-                Platform.runLater(() -> progressCallback.accept(1.0));
+                                Platform.runLater(() -> progressCallback.accept(1.0));
 
-                // Launch installer
-                launchInstaller(targetFile);
+                                // Launch installer
+                                launchInstaller(targetFile);
 
-                Platform.runLater(onSuccess);
-            } catch (Exception e) {
-                Platform.runLater(() -> onError.accept(e));
-            }
-        });
+                                Platform.runLater(onSuccess);
+                            } catch (Exception e) {
+                                Platform.runLater(() -> onError.accept(e));
+                            }
+                        });
         thread.setDaemon(true);
         thread.start();
     }
@@ -259,9 +291,10 @@ public class UpdateService {
             new ProcessBuilder("xdg-open", installerFile.getAbsolutePath()).start();
         }
         // Exit current app cleanly so installer can update files
-        Platform.runLater(() -> {
-            Platform.exit();
-            System.exit(0);
-        });
+        Platform.runLater(
+                () -> {
+                    Platform.exit();
+                    System.exit(0);
+                });
     }
 }

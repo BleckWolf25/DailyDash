@@ -48,7 +48,8 @@ public class TaskDialogController {
             dialogTitleLabel.setText("Create New Task");
         }
         if (dialogSubtitleLabel != null) {
-            dialogSubtitleLabel.setText("Fill in details, markdown description, category tag, and priority.");
+            dialogSubtitleLabel.setText(
+                    "Fill in details, markdown description, category tag, and priority.");
         }
     }
 
@@ -60,7 +61,8 @@ public class TaskDialogController {
             dialogTitleLabel.setText("Edit Task");
         }
         if (dialogSubtitleLabel != null) {
-            dialogSubtitleLabel.setText("Update markdown description, category tag, priority, or deadline.");
+            dialogSubtitleLabel.setText(
+                    "Update markdown description, category tag, priority, or deadline.");
         }
 
         titleField.setText(task.getTitle());
@@ -73,28 +75,39 @@ public class TaskDialogController {
     @FXML
     private void handleSave(ActionEvent event) {
         if (titleField.getText() == null || titleField.getText().trim().isEmpty()) {
-            boolean isLight = titleField.getScene() != null && titleField.getScene().getRoot().getStyleClass().contains("light-theme");
-            com.dailydash.view.UpdateDialog.showMessageDialog("Validation Error", "Task title cannot be empty!", isLight);
+            boolean isLight =
+                    titleField.getScene() != null
+                            && titleField
+                                    .getScene()
+                                    .getRoot()
+                                    .getStyleClass()
+                                    .contains("light-theme");
+            com.dailydash.view.UpdateDialog.showMessageDialog(
+                    "Validation Error", "Task title cannot be empty!", isLight);
             return;
         }
 
         if (isEditMode) {
             // Update the existing task object
             resultTask.setTitle(titleField.getText().trim());
-            resultTask.setDescription(descriptionArea.getText() != null ? descriptionArea.getText().trim() : "");
-            resultTask.setCategory(categoryField.getText() != null ? categoryField.getText().trim() : "");
+            resultTask.setDescription(
+                    descriptionArea.getText() != null ? descriptionArea.getText().trim() : "");
+            resultTask.setCategory(
+                    categoryField.getText() != null ? categoryField.getText().trim() : "");
             resultTask.setPriority(priorityComboBox.getValue());
             resultTask.setDueDate(dueDatePicker.getValue());
         } else {
             // Create a brand new task
-            resultTask = new Task(
-                    titleField.getText().trim(),
-                    descriptionArea.getText() != null ? descriptionArea.getText().trim() : "",
-                    categoryField.getText() != null ? categoryField.getText().trim() : "",
-                    priorityComboBox.getValue(),
-                    dueDatePicker.getValue(),
-                    Status.TODO
-            );
+            resultTask =
+                    new Task(
+                            titleField.getText().trim(),
+                            descriptionArea.getText() != null
+                                    ? descriptionArea.getText().trim()
+                                    : "",
+                            categoryField.getText() != null ? categoryField.getText().trim() : "",
+                            priorityComboBox.getValue(),
+                            dueDatePicker.getValue(),
+                            Status.TODO);
         }
 
         closeWindow();

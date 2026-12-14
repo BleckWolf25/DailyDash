@@ -11,7 +11,7 @@
  * Displays dynamic greeting, quick-access Starred Projects grid with progress bars, and workspace KPI summary.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
@@ -21,6 +21,9 @@ import com.dailydash.model.Project;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
 import com.dailydash.service.TaskDataService;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -30,10 +33,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-
-import java.time.LocalTime;
-import java.util.List;
-import java.util.function.Consumer;
 
 // ---------- CLASS: HomeView
 public class HomeView {
@@ -46,7 +45,8 @@ public class HomeView {
         // Dynamic Greeting
         VBox headerBox = new VBox(4);
         int hour = LocalTime.now().getHour();
-        String greeting = hour < 12 ? "Good morning!" : (hour < 18 ? "Good afternoon!" : "Good evening!");
+        String greeting =
+                hour < 12 ? "Good morning!" : (hour < 18 ? "Good afternoon!" : "Good evening!");
 
         Label greetingLabel = new Label(greeting);
         greetingLabel.getStyleClass().add("page-title");
@@ -71,7 +71,9 @@ public class HomeView {
                 if (t.getStatus() == Status.DONE) {
                     completedTasks++;
                 }
-                if ((t.getPriority() == com.dailydash.model.Priority.HIGH || t.getPriority() == com.dailydash.model.Priority.URGENT) && t.getStatus() != Status.DONE) {
+                if ((t.getPriority() == com.dailydash.model.Priority.HIGH
+                                || t.getPriority() == com.dailydash.model.Priority.URGENT)
+                        && t.getStatus() != Status.DONE) {
                     highPriorityTasks++;
                 }
             }
@@ -79,12 +81,24 @@ public class HomeView {
 
         int completionRate = totalTasks > 0 ? (completedTasks * 100) / totalTasks : 0;
 
-        kpiBox.getChildren().addAll(
-                buildKpiCard("Active Projects", String.valueOf(projects.size()), "Total boards in workspace"),
-                buildKpiCard("Total Tasks", String.valueOf(totalTasks), "Tasks across all projects"),
-                buildKpiCard("Completion Rate", completionRate + "%", completedTasks + " finished tasks"),
-                buildKpiCard("High Priority Pending", String.valueOf(highPriorityTasks), "Requires attention")
-        );
+        kpiBox.getChildren()
+                .addAll(
+                        buildKpiCard(
+                                "Active Projects",
+                                String.valueOf(projects.size()),
+                                "Total boards in workspace"),
+                        buildKpiCard(
+                                "Total Tasks",
+                                String.valueOf(totalTasks),
+                                "Tasks across all projects"),
+                        buildKpiCard(
+                                "Completion Rate",
+                                completionRate + "%",
+                                completedTasks + " finished tasks"),
+                        buildKpiCard(
+                                "High Priority Pending",
+                                String.valueOf(highPriorityTasks),
+                                "Requires attention"));
 
         // Starred Projects Section
         VBox starredSection = new VBox(14);
@@ -97,7 +111,9 @@ public class HomeView {
 
         List<Project> starredProjects = projects.stream().filter(Project::isStarred).toList();
         if (starredProjects.isEmpty()) {
-            Label emptyStarred = new Label("No starred projects yet. Star projects from the Projects page for instant access!");
+            Label emptyStarred =
+                    new Label(
+                            "No starred projects yet. Star projects from the Projects page for instant access!");
             emptyStarred.getStyleClass().add("empty-message");
             starredSection.getChildren().addAll(starredHeader, emptyStarred);
         } else {
@@ -134,7 +150,8 @@ public class HomeView {
         return card;
     }
 
-    private static VBox buildProjectMiniCard(Project p, TaskDataService dataService, Consumer<Project> onOpenProject) {
+    private static VBox buildProjectMiniCard(
+            Project p, TaskDataService dataService, Consumer<Project> onOpenProject) {
         VBox card = new VBox(10);
         card.setPadding(new Insets(16));
         card.setPrefWidth(260);
@@ -154,7 +171,14 @@ public class HomeView {
         pb.setMaxWidth(Double.MAX_VALUE);
         pb.getStyleClass().add("project-progress-bar");
 
-        Label progressText = new Label(doneCount + " of " + tasks.size() + " tasks completed (" + (int)(ratio * 100) + "%)");
+        Label progressText =
+                new Label(
+                        doneCount
+                                + " of "
+                                + tasks.size()
+                                + " tasks completed ("
+                                + (int) (ratio * 100)
+                                + "%)");
         progressText.getStyleClass().add("project-progress-text");
 
         Button openBtn = new Button("Open Board");

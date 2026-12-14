@@ -22,6 +22,7 @@ import com.dailydash.model.Project;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
 import com.dailydash.service.TaskDataService;
+import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -35,8 +36,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-
-import java.util.List;
 
 // ---------- CLASS: AnalysisView
 public class AnalysisView {
@@ -93,24 +92,24 @@ public class AnalysisView {
 
         // KPI row
         HBox kpiBox = new HBox(16);
-        kpiBox.getChildren().addAll(
-                buildKpi("Total Tasks", String.valueOf(totalTasks)),
-                buildKpi("To Do", String.valueOf(totalTodo)),
-                buildKpi("In Progress", String.valueOf(totalInProgress)),
-                buildKpi("Done", String.valueOf(totalDone)),
-                buildKpi("Overall Rate", completionRate + "%")
-        );
+        kpiBox.getChildren()
+                .addAll(
+                        buildKpi("Total Tasks", String.valueOf(totalTasks)),
+                        buildKpi("To Do", String.valueOf(totalTodo)),
+                        buildKpi("In Progress", String.valueOf(totalInProgress)),
+                        buildKpi("Done", String.valueOf(totalDone)),
+                        buildKpi("Overall Rate", completionRate + "%"));
 
         // Charts Row 1: Status PieChart & Priority BarChart
         HBox chartsRow1 = new HBox(20);
         chartsRow1.setAlignment(Pos.CENTER_LEFT);
 
         // PieChart
-        ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList(
-                new PieChart.Data("To Do (" + totalTodo + ")", totalTodo),
-                new PieChart.Data("In Progress (" + totalInProgress + ")", totalInProgress),
-                new PieChart.Data("Done (" + totalDone + ")", totalDone)
-        );
+        ObservableList<PieChart.Data> pieData =
+                FXCollections.observableArrayList(
+                        new PieChart.Data("To Do (" + totalTodo + ")", totalTodo),
+                        new PieChart.Data("In Progress (" + totalInProgress + ")", totalInProgress),
+                        new PieChart.Data("Done (" + totalDone + ")", totalDone));
         PieChart pieChart = new PieChart(pieData);
         pieChart.setTitle("Task Status Distribution");
         pieChart.setPrefSize(420, 300);

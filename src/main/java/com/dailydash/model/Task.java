@@ -14,15 +14,18 @@
 package com.dailydash.model;
 
 // ---------- IMPORTS
+import java.time.LocalDate;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import java.time.LocalDate;
 
 // ---------- CLASS: Task
+// this-escape: JavaFX properties take their owning bean (`this`) as a constructor
+// argument by design; no listener can observe the object before construction ends
+@SuppressWarnings("this-escape")
 public class Task {
     // Properties for JavaFX
     private final IntegerProperty id = new SimpleIntegerProperty(this, "id");
@@ -38,7 +41,13 @@ public class Task {
     public Task() {}
 
     // Constructor w/ parameters
-    public Task(String title, String description, String category, Priority priority, LocalDate dueDate, Status status) {
+    public Task(
+            String title,
+            String description,
+            String category,
+            Priority priority,
+            LocalDate dueDate,
+            Status status) {
         setTitle(title);
         setDescription(description);
         setCategory(category);
@@ -49,7 +58,15 @@ public class Task {
         setProjectId(1);
     }
 
-    public Task(String title, String description, String category, Priority priority, LocalDate dueDate, Status status, int position, int projectId) {
+    public Task(
+            String title,
+            String description,
+            String category,
+            Priority priority,
+            LocalDate dueDate,
+            Status status,
+            int position,
+            int projectId) {
         setTitle(title);
         setDescription(description);
         setCategory(category);
@@ -64,9 +81,11 @@ public class Task {
     public int getId() {
         return id.get();
     }
+
     public void setId(int value) {
         id.set(value);
     }
+
     public IntegerProperty idProperty() {
         return id;
     }
@@ -74,9 +93,11 @@ public class Task {
     public String getTitle() {
         return title.get();
     }
+
     public void setTitle(String value) {
         title.set(value);
     }
+
     public StringProperty titleProperty() {
         return title;
     }
@@ -84,9 +105,11 @@ public class Task {
     public String getDescription() {
         return description.get();
     }
+
     public void setDescription(String value) {
         description.set(value);
     }
+
     public StringProperty descriptionProperty() {
         return description;
     }
@@ -94,9 +117,11 @@ public class Task {
     public String getCategory() {
         return category.get();
     }
+
     public void setCategory(String value) {
         category.set(value);
     }
+
     public StringProperty categoryProperty() {
         return category;
     }
@@ -104,9 +129,11 @@ public class Task {
     public Priority getPriority() {
         return priority.get();
     }
+
     public void setPriority(Priority value) {
         priority.set(value);
     }
+
     public ObjectProperty<Priority> priorityProperty() {
         return priority;
     }
@@ -114,9 +141,11 @@ public class Task {
     public LocalDate getDueDate() {
         return dueDate.get();
     }
+
     public void setDueDate(LocalDate value) {
         dueDate.set(value);
     }
+
     public ObjectProperty<LocalDate> dueDateProperty() {
         return dueDate;
     }
@@ -124,9 +153,11 @@ public class Task {
     public Status getStatus() {
         return status.get();
     }
+
     public void setStatus(Status value) {
         status.set(value);
     }
+
     public ObjectProperty<Status> statusProperty() {
         return status;
     }
@@ -134,9 +165,11 @@ public class Task {
     public int getPosition() {
         return position.get();
     }
+
     public void setPosition(int value) {
         position.set(value);
     }
+
     public IntegerProperty positionProperty() {
         return position;
     }
@@ -144,9 +177,11 @@ public class Task {
     public int getProjectId() {
         return projectId.get();
     }
+
     public void setProjectId(int value) {
         projectId.set(value);
     }
+
     public IntegerProperty projectIdProperty() {
         return projectId;
     }

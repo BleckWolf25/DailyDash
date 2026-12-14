@@ -11,18 +11,17 @@
  * Handles inserting, reading, updating, and deleting tasks, projects, and settings.
  *
  * @since 07/07/2026
- * @updated 10/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.service;
 
 // ---------- IMPORTS
 import com.dailydash.model.Priority;
+import com.dailydash.model.Project;
 import com.dailydash.model.Status;
 import com.dailydash.model.Task;
-import com.dailydash.model.Project;
 import com.dailydash.util.DatabaseUtil;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -37,10 +36,12 @@ public class TaskDataService {
 
     // CREATE TASK
     public void insertTask(Task task) {
-        String sql = "INSERT INTO tasks(title, description, category, priority, due_date, status, position, project_id) VALUES(?,?,?,?,?,?,?,?)";
+        String sql =
+                "INSERT INTO tasks(title, description, category, priority, due_date, status, position, project_id) VALUES(?,?,?,?,?,?,?,?)";
 
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement pstmt =
+                        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, task.getTitle());
             pstmt.setString(2, task.getDescription());
@@ -70,7 +71,7 @@ public class TaskDataService {
         String sql = "SELECT * FROM tasks WHERE project_id = ? ORDER BY position ASC, id ASC";
 
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, projectId);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -98,7 +99,8 @@ public class TaskDataService {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error retrieving tasks for project " + projectId + ": " + e.getMessage());
+            System.err.println(
+                    "Error retrieving tasks for project " + projectId + ": " + e.getMessage());
         }
         return tasks;
     }
@@ -110,10 +112,11 @@ public class TaskDataService {
 
     // UPDATE TASK
     public void updateTask(Task task) {
-        String sql = "UPDATE tasks SET title = ?, description = ?, category = ?, priority = ?, due_date = ?, status = ?, position = ?, project_id = ? WHERE id = ?";
+        String sql =
+                "UPDATE tasks SET title = ?, description = ?, category = ?, priority = ?, due_date = ?, status = ?, position = ?, project_id = ? WHERE id = ?";
 
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, task.getTitle());
             pstmt.setString(2, task.getDescription());
@@ -136,7 +139,7 @@ public class TaskDataService {
         String sql = "DELETE FROM tasks WHERE id = ?";
 
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
@@ -151,14 +154,15 @@ public class TaskDataService {
         String sql = "SELECT * FROM projects ORDER BY is_starred DESC, id ASC";
 
         try (Connection conn = DatabaseUtil.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+                Statement stmt = conn.createStatement();
+                ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
                 boolean starred = false;
                 try {
                     starred = rs.getInt("is_starred") == 1;
-                } catch (SQLException ignored) {}
+                } catch (SQLException ignored) {
+                }
                 projects.add(new Project(rs.getInt("id"), rs.getString("name"), starred));
             }
         } catch (SQLException e) {
@@ -170,7 +174,8 @@ public class TaskDataService {
     public void seedShowcaseProjectIfEmpty() {
         List<Project> projects = getProjects();
         if (!projects.isEmpty()) {
-            // If there's only one project named "Default Board" with zero tasks, turn it into Showcase Board
+            // If there's only one project named "Default Board" with zero tasks, turn it into
+            // Showcase Board
             if (projects.size() == 1 && "Default Board".equals(projects.get(0).getName())) {
                 List<Task> existingTasks = getAllTasks(projects.get(0).getId());
                 if (existingTasks.isEmpty()) {
@@ -189,62 +194,82 @@ public class TaskDataService {
         }
 
         // Task 1 (TODO)
-        Task t1 = new Task(
-                "👋 Welcome to DailyDash! Click me",
-                "# Welcome to DailyDash!\nDailyDash is your high-performance, locally encrypted engineering productivity dashboard built with **JavaFX** and **SQLite**.\n\n### Quick Navigation\n- **Single-click** a card to view formatted details\n- **Double-click** a card to edit instantly\n- **Drag & Drop** cards across columns or reorder inside columns!",
-                "Onboarding", Priority.HIGH, LocalDate.now().plusDays(2), Status.TODO
-        );
+        Task t1 =
+                new Task(
+                        "👋 Welcome to DailyDash! Click me",
+                        "# Welcome to DailyDash!\nDailyDash is your high-performance, locally encrypted engineering productivity dashboard built with **JavaFX** and **SQLite**.\n\n### Quick Navigation\n- **Single-click** a card to view formatted details\n- **Double-click** a card to edit instantly\n- **Drag & Drop** cards across columns or reorder inside columns!",
+                        "Onboarding",
+                        Priority.HIGH,
+                        LocalDate.now().plusDays(2),
+                        Status.TODO);
         t1.setProjectId(projId);
         t1.setPosition(0);
         insertTask(t1);
 
         // Task 2 (TODO)
-        Task t2 = new Task(
-                "⚡ Explore Event-Driven Automations",
-                "### Automate Repetitive Workflows\nHead over to the **Automations** tab on the left sidebar to code custom rules!\n\nExamples:\n- **When** status changes to `DONE` -> **Append title** `[ARCHIVED]`\n- **When** priority is `URGENT` -> **Set category** `Critical`\n- Import or Export advanced JSON rules with 1 click!",
-                "Automation", Priority.URGENT, LocalDate.now().plusDays(5), Status.TODO
-        );
+        Task t2 =
+                new Task(
+                        "⚡ Explore Event-Driven Automations",
+                        "### Automate Repetitive Workflows\nHead over to the **Automations** tab on the left sidebar to code custom rules!\n\nExamples:\n- **When** status changes to `DONE` -> **Append title** `[ARCHIVED]`\n- **When** priority is `URGENT` -> **Set category** `Critical`\n- Import or Export advanced JSON rules with 1 click!",
+                        "Automation",
+                        Priority.URGENT,
+                        LocalDate.now().plusDays(5),
+                        Status.TODO);
         t2.setProjectId(projId);
         t2.setPosition(1);
         insertTask(t2);
 
         // Task 5 (TODO - Markdown Showcase)
-        Task t5 = new Task(
-                "📝 Rich Markdown Notes Supported",
-                "# Markdown Features\nDailyDash parses standard Markdown:\n\n## Headers & Subheaders\nYou can organize content into sections.\n\n### Text Formatting\n- **Bold** text for emphasis\n- *Italic* text for styling\n- `Inline code` for keywords\n\n### Structured Checklists\n- [ ] Task checkbox item 1\n- [x] Completed checkbox item 2",
-                "Productivity", Priority.MEDIUM, LocalDate.now().plusDays(4), Status.TODO
-        );
+        Task t5 =
+                new Task(
+                        "📝 Rich Markdown Notes Supported",
+                        "# Markdown Features\nDailyDash parses standard Markdown:\n\n## Headers & Subheaders\nYou can organize content into sections.\n\n### Text Formatting\n- **Bold** text for emphasis\n- *Italic* text for styling\n- `Inline code` for keywords\n\n### Structured Checklists\n- [ ] Task checkbox item 1\n- [x] Completed checkbox item 2",
+                        "Productivity",
+                        Priority.MEDIUM,
+                        LocalDate.now().plusDays(4),
+                        Status.TODO);
         t5.setProjectId(projId);
         t5.setPosition(2);
         insertTask(t5);
 
         // Task 3 (IN_PROGRESS)
-        Task t3 = new Task(
-                "🎨 Try Dark Mode & Custom Themes",
-                "### Sleek Syntactic Theme\nDailyDash ships with a curated **Syntactic Management** color palette designed for contrast and readability.\n\n- Toggle between **Dark Mode** and **Light Mode** anytime via the bottom-left sidebar toggle or **Settings** page.\n- Check out the **Analytics** page for beautiful SVG charts!",
-                "UI/UX", Priority.MEDIUM, LocalDate.now().plusDays(3), Status.IN_PROGRESS
-        );
+        Task t3 =
+                new Task(
+                        "🎨 Try Dark Mode & Custom Themes",
+                        "### Sleek Syntactic Theme\nDailyDash ships with a curated **Syntactic Management** color palette designed for contrast and readability.\n\n- Toggle between **Dark Mode** and **Light Mode** anytime via the bottom-left sidebar toggle or **Settings** page.\n- Check out the **Analytics** page for beautiful SVG charts!",
+                        "UI/UX",
+                        Priority.MEDIUM,
+                        LocalDate.now().plusDays(3),
+                        Status.IN_PROGRESS);
         t3.setProjectId(projId);
         t3.setPosition(0);
         insertTask(t3);
 
         // Task 4 (DONE)
-        Task t4 = new Task(
-                "✨ Drag & Drop Reordering Supported",
-                "You can drag any card to reorder your tasks or move them between **TODO**, **IN_PROGRESS**, and **DONE**.\n\n*Completed tasks can be archived anytime from the Settings page!*",
-                "Productivity", Priority.LOW, LocalDate.now(), Status.DONE
-        );
+        Task t4 =
+                new Task(
+                        "✨ Drag & Drop Reordering Supported",
+                        "You can drag any card to reorder your tasks or move them between **TODO**, **IN_PROGRESS**, and **DONE**.\n\n*Completed tasks can be archived anytime from the Settings page!*",
+                        "Productivity",
+                        Priority.LOW,
+                        LocalDate.now(),
+                        Status.DONE);
         t4.setProjectId(projId);
         t4.setPosition(0);
         insertTask(t4);
 
         // Add a Showcase Automation Rule
-        com.dailydash.model.AutomationRule rule = new com.dailydash.model.AutomationRule(
-                0, projId, "Auto-tag completed tasks",
-                "STATUS_CHANGED", "DONE",
-                "APPEND_TITLE", "[COMPLETED]",
-                true, "{\"trigger\":\"STATUS_CHANGED\",\"triggerValue\":\"DONE\",\"action\":\"APPEND_TITLE\",\"actionValue\":\"[COMPLETED]\"}"
-        );
+        com.dailydash.model.AutomationRule rule =
+                new com.dailydash.model.AutomationRule(
+                        0,
+                        projId,
+                        "Auto-tag completed tasks",
+                        "STATUS_CHANGED",
+                        "DONE",
+                        "APPEND_TITLE",
+                        "[COMPLETED]",
+                        true,
+                        "{\"trigger\":\"STATUS_CHANGED\",\"triggerValue\":\"DONE\",\"action\":\"APPEND_TITLE\",\"actionValue\":\"[COMPLETED]\"}");
         insertAutomation(rule);
     }
 
@@ -255,7 +280,8 @@ public class TaskDataService {
     public int insertProject(String name, boolean starred) {
         String sql = "INSERT INTO projects(name, is_starred) VALUES(?, ?)";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement pstmt =
+                        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, name);
             pstmt.setInt(2, starred ? 1 : 0);
@@ -275,7 +301,7 @@ public class TaskDataService {
     public void toggleProjectStar(int id, boolean starred) {
         String sql = "UPDATE projects SET is_starred = ? WHERE id = ?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, starred ? 1 : 0);
             pstmt.setInt(2, id);
@@ -288,7 +314,7 @@ public class TaskDataService {
     public void deleteProject(int id) {
         String sql = "DELETE FROM projects WHERE id = ?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
@@ -302,22 +328,22 @@ public class TaskDataService {
         List<com.dailydash.model.AutomationRule> rules = new ArrayList<>();
         String sql = "SELECT * FROM automations WHERE project_id = ? ORDER BY id ASC";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, projectId);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    rules.add(new com.dailydash.model.AutomationRule(
-                            rs.getInt("id"),
-                            rs.getInt("project_id"),
-                            rs.getString("name"),
-                            rs.getString("trigger_type"),
-                            rs.getString("trigger_value"),
-                            rs.getString("action_type"),
-                            rs.getString("action_value"),
-                            rs.getInt("enabled") == 1,
-                            rs.getString("rule_json")
-                    ));
+                    rules.add(
+                            new com.dailydash.model.AutomationRule(
+                                    rs.getInt("id"),
+                                    rs.getInt("project_id"),
+                                    rs.getString("name"),
+                                    rs.getString("trigger_type"),
+                                    rs.getString("trigger_value"),
+                                    rs.getString("action_type"),
+                                    rs.getString("action_value"),
+                                    rs.getInt("enabled") == 1,
+                                    rs.getString("rule_json")));
                 }
             }
         } catch (SQLException e) {
@@ -327,9 +353,11 @@ public class TaskDataService {
     }
 
     public int insertAutomation(com.dailydash.model.AutomationRule rule) {
-        String sql = "INSERT INTO automations(project_id, name, trigger_type, trigger_value, action_type, action_value, enabled, rule_json) VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql =
+                "INSERT INTO automations(project_id, name, trigger_type, trigger_value, action_type, action_value, enabled, rule_json) VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement pstmt =
+                        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setInt(1, rule.getProjectId());
             pstmt.setString(2, rule.getName());
@@ -355,9 +383,10 @@ public class TaskDataService {
     }
 
     public void updateAutomation(com.dailydash.model.AutomationRule rule) {
-        String sql = "UPDATE automations SET name=?, trigger_type=?, trigger_value=?, action_type=?, action_value=?, enabled=?, rule_json=? WHERE id=?";
+        String sql =
+                "UPDATE automations SET name=?, trigger_type=?, trigger_value=?, action_type=?, action_value=?, enabled=?, rule_json=? WHERE id=?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, rule.getName());
             pstmt.setString(2, rule.getTriggerType());
@@ -376,7 +405,7 @@ public class TaskDataService {
     public void deleteAutomation(int id) {
         String sql = "DELETE FROM automations WHERE id = ?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
@@ -389,7 +418,7 @@ public class TaskDataService {
     public String getSetting(String key, String defaultValue) {
         String sql = "SELECT value FROM settings WHERE key = ?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, key);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -404,9 +433,10 @@ public class TaskDataService {
     }
 
     public void setSetting(String key, String value) {
-        String sql = "INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = ?";
+        String sql =
+                "INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = ?";
         try (Connection conn = DatabaseUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, key);
             pstmt.setString(2, value);

@@ -15,6 +15,7 @@ package com.dailydash.view;
 
 // ---------- IMPORTS
 import com.dailydash.model.Project;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -24,8 +25,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 // ---------- CLASS: DeleteProjectDialog
 public class DeleteProjectDialog {
@@ -38,8 +37,13 @@ public class DeleteProjectDialog {
         stage.setTitle("Delete Project");
         stage.setResizable(false);
         try {
-            stage.getIcons().add(new javafx.scene.image.Image(DeleteProjectDialog.class.getResourceAsStream("/images/logo.png")));
-        } catch (Exception ignored) {}
+            stage.getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    DeleteProjectDialog.class.getResourceAsStream(
+                                            "/images/logo.png")));
+        } catch (Exception ignored) {
+        }
 
         VBox root = new VBox(20);
         root.setPadding(new Insets(24));
@@ -55,16 +59,23 @@ public class DeleteProjectDialog {
         VBox headerBox = new VBox(6);
         Label titleLabel = new Label("Delete Project?");
         titleLabel.getStyleClass().add("dialog-title");
-        titleLabel.setStyle("-fx-text-fill: -color-error; -fx-font-size: 18px; -fx-font-weight: 800;");
+        titleLabel.setStyle(
+                "-fx-text-fill: -color-error; -fx-font-size: 18px; -fx-font-weight: 800;");
 
         Label warningLabel = new Label("This action cannot be undone.");
-        warningLabel.setStyle("-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px; -fx-font-weight: 700;");
+        warningLabel.setStyle(
+                "-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px; -fx-font-weight: 700;");
         headerBox.getChildren().addAll(titleLabel, warningLabel);
 
         // Body message
-        Label contentLabel = new Label("Are you sure you want to delete '" + project.getName() + "'? All tasks and automations associated with this project will be permanently removed.");
+        Label contentLabel =
+                new Label(
+                        "Are you sure you want to delete '"
+                                + project.getName()
+                                + "'? All tasks and automations associated with this project will be permanently removed.");
         contentLabel.setWrapText(true);
-        contentLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-line-spacing: 1.4;");
+        contentLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-line-spacing: 1.4;");
 
         // Action Buttons Row
         HBox buttonBox = new HBox(12);
@@ -76,17 +87,19 @@ public class DeleteProjectDialog {
 
         Button deleteBtn = new Button("Delete Project");
         deleteBtn.getStyleClass().add("btn-danger");
-        deleteBtn.setOnAction(e -> {
-            confirmed.set(true);
-            stage.close();
-        });
+        deleteBtn.setOnAction(
+                e -> {
+                    confirmed.set(true);
+                    stage.close();
+                });
 
         buttonBox.getChildren().addAll(cancelBtn, deleteBtn);
 
         root.getChildren().addAll(headerBox, contentLabel, buttonBox);
 
         Scene scene = new Scene(root, 440, 220);
-        scene.getStylesheets().add(DeleteProjectDialog.class.getResource("/css/styles.css").toExternalForm());
+        scene.getStylesheets()
+                .add(DeleteProjectDialog.class.getResource("/css/styles.css").toExternalForm());
         stage.setScene(scene);
 
         stage.showAndWait();

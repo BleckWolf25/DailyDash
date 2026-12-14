@@ -11,20 +11,22 @@
  * Manages an ObservableList of tasks and coordinates reordering/project sorting.
  *
  * @since 07/07/2026
- * @updated 10/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.model;
 
 // ---------- IMPORTS
 import com.dailydash.service.TaskDataService;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 // ---------- CLASS: TaskList
+// this-escape: the constructor populates the observable list from the database;
+// the list is not published to callers until construction completes
+@SuppressWarnings("this-escape")
 public class TaskList {
     private final ObservableList<Task> tasks;
     private final TaskDataService dataService;
@@ -55,20 +57,18 @@ public class TaskList {
     }
 
     public Task getTaskById(int id) {
-        return tasks.stream()
-                .filter(t -> t.getId() == id)
-                .findFirst()
-                .orElse(null);
+        return tasks.stream().filter(t -> t.getId() == id).findFirst().orElse(null);
     }
 
     public void addTask(Task task) {
         task.setProjectId(currentProjectId);
         // Find the maximum position in the target column for the current project
-        int maxPos = tasks.stream()
-                .filter(t -> t.getStatus() == task.getStatus())
-                .mapToInt(Task::getPosition)
-                .max()
-                .orElse(-1);
+        int maxPos =
+                tasks.stream()
+                        .filter(t -> t.getStatus() == task.getStatus())
+                        .mapToInt(Task::getPosition)
+                        .max()
+                        .orElse(-1);
         task.setPosition(maxPos + 1);
 
         dataService.insertTask(task);
@@ -102,20 +102,29 @@ public class TaskList {
      * If targetTask is null, the task is appended to the end of the column.
      * Otherwise, it is placed before or after targetTask based on placeAfter.
      */
-    public void reorderTask(Task draggedTask, Status targetStatus, Task targetTask, boolean placeAfter) {
+    public void reorderTask(
+            Task draggedTask, Status targetStatus, Task targetTask, boolean placeAfter) {
         Status sourceStatus = draggedTask.getStatus();
 
         // 1. Get all tasks for the source column in this project (excluding the dragged task)
-        List<Task> sourceList = tasks.stream()
-                .filter(t -> t.getStatus() == sourceStatus && t.getId() != draggedTask.getId())
-                .sorted((a, b) -> Integer.compare(a.getPosition(), b.getPosition()))
-                .collect(Collectors.toList());
+        List<Task> sourceList =
+                tasks.stream()
+                        .filter(
+                                t ->
+                                        t.getStatus() == sourceStatus
+                                                && t.getId() != draggedTask.getId())
+                        .sorted((a, b) -> Integer.compare(a.getPosition(), b.getPosition()))
+                        .collect(Collectors.toList());
 
         // 2. Get all tasks for the target column in this project (excluding the dragged task)
-        List<Task> targetList = tasks.stream()
-                .filter(t -> t.getStatus() == targetStatus && t.getId() != draggedTask.getId())
-                .sorted((a, b) -> Integer.compare(a.getPosition(), b.getPosition()))
-                .collect(Collectors.toList());
+        List<Task> targetList =
+                tasks.stream()
+                        .filter(
+                                t ->
+                                        t.getStatus() == targetStatus
+                                                && t.getId() != draggedTask.getId())
+                        .sorted((a, b) -> Integer.compare(a.getPosition(), b.getPosition()))
+                        .collect(Collectors.toList());
 
         // 3. Set the new status of the dragged task
         draggedTask.setStatus(targetStatus);
@@ -158,7 +167,8 @@ public class TaskList {
                 dataService.updateTask(t);
             }
             if (automationEngine != null) {
-                automationEngine.evaluateOnStatusChanged(draggedTask, sourceStatus, targetStatus, this);
+                automationEngine.evaluateOnStatusChanged(
+                        draggedTask, sourceStatus, targetStatus, this);
             }
         }
 

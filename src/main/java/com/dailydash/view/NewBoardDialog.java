@@ -1,7 +1,7 @@
 /**
  * @file NewBoardDialog.java
  *
- * @version 1.0.0
+ * @version 1.1.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -11,12 +11,13 @@
  * Modal dialog for creating a new board with name input validation and theme support.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
 
 // ---------- IMPORTS
+import java.util.Optional;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -30,8 +31,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.util.Optional;
-
 // ---------- CLASS: NewBoardDialog
 public class NewBoardDialog {
 
@@ -43,8 +42,12 @@ public class NewBoardDialog {
         stage.setTitle("Create New Board");
         stage.setResizable(false);
         try {
-            stage.getIcons().add(new javafx.scene.image.Image(NewBoardDialog.class.getResourceAsStream("/images/logo.png")));
-        } catch (Exception ignored) {}
+            stage.getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    NewBoardDialog.class.getResourceAsStream("/images/logo.png")));
+        } catch (Exception ignored) {
+        }
 
         VBox root = new VBox(20);
         root.setPadding(new Insets(24));
@@ -60,7 +63,8 @@ public class NewBoardDialog {
         VBox headerBox = new VBox(6);
         Label titleLabel = new Label("Create New Board");
         titleLabel.getStyleClass().add("dialog-title");
-        titleLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 18px; -fx-font-weight: 800;");
+        titleLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 18px; -fx-font-weight: 800;");
 
         Label subtitleLabel = new Label("Enter a name for your new board workspace.");
         subtitleLabel.setStyle("-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px;");
@@ -69,12 +73,14 @@ public class NewBoardDialog {
         // Input field
         VBox fieldBox = new VBox(8);
         Label nameLabel = new Label("Board Name");
-        nameLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 12.5px; -fx-font-weight: 700;");
+        nameLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 12.5px; -fx-font-weight: 700;");
 
         TextField nameField = new TextField();
         nameField.setPromptText("e.g. Work, Fitness, Side Project");
         nameField.getStyleClass().add("form-control");
-        nameField.setStyle("-fx-padding: 10px 14px; -fx-font-size: 14px; -fx-background-radius: 8px; -fx-border-radius: 8px;");
+        nameField.setStyle(
+                "-fx-padding: 10px 14px; -fx-font-size: 14px; -fx-background-radius: 8px; -fx-border-radius: 8px;");
         fieldBox.getChildren().addAll(nameLabel, nameField);
 
         // Buttons
@@ -88,24 +94,27 @@ public class NewBoardDialog {
         Button createBtn = new Button("Create Board");
         createBtn.getStyleClass().add("primary-btn");
 
-        Runnable submitAction = () -> {
-            String text = nameField.getText() != null ? nameField.getText().trim() : "";
-            if (!text.isEmpty()) {
-                result[0] = text;
-                stage.close();
-            } else {
-                nameField.setStyle("-fx-padding: 10px 14px; -fx-font-size: 14px; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-border-color: -color-error;");
-            }
-        };
+        Runnable submitAction =
+                () -> {
+                    String text = nameField.getText() != null ? nameField.getText().trim() : "";
+                    if (!text.isEmpty()) {
+                        result[0] = text;
+                        stage.close();
+                    } else {
+                        nameField.setStyle(
+                                "-fx-padding: 10px 14px; -fx-font-size: 14px; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-border-color: -color-error;");
+                    }
+                };
 
         createBtn.setOnAction(e -> submitAction.run());
-        nameField.setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.ENTER) {
-                submitAction.run();
-            } else if (e.getCode() == KeyCode.ESCAPE) {
-                stage.close();
-            }
-        });
+        nameField.setOnKeyPressed(
+                e -> {
+                    if (e.getCode() == KeyCode.ENTER) {
+                        submitAction.run();
+                    } else if (e.getCode() == KeyCode.ESCAPE) {
+                        stage.close();
+                    }
+                });
 
         buttonBox.getChildren().addAll(cancelBtn, createBtn);
 
@@ -113,8 +122,10 @@ public class NewBoardDialog {
 
         Scene scene = new Scene(root, 440, 230);
         try {
-            scene.getStylesheets().add(NewBoardDialog.class.getResource("/css/styles.css").toExternalForm());
-        } catch (Exception ignored) {}
+            scene.getStylesheets()
+                    .add(NewBoardDialog.class.getResource("/css/styles.css").toExternalForm());
+        } catch (Exception ignored) {
+        }
         stage.setScene(scene);
 
         Platform.runLater(nameField::requestFocus);

@@ -11,7 +11,7 @@
  * Modal dialog for showing update information with download progress tracking and installation handling.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
@@ -39,8 +39,12 @@ public class UpdateDialog {
         stage.setTitle("DailyDash Update Available");
         stage.setResizable(false);
         try {
-            stage.getIcons().add(new javafx.scene.image.Image(UpdateDialog.class.getResourceAsStream("/images/logo.png")));
-        } catch (Exception ignored) {}
+            stage.getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    UpdateDialog.class.getResourceAsStream("/images/logo.png")));
+        } catch (Exception ignored) {
+        }
 
         VBox root = new VBox(20);
         root.setPadding(new Insets(24));
@@ -56,20 +60,29 @@ public class UpdateDialog {
         VBox headerBox = new VBox(6);
         Label titleLabel = new Label("New Update Available: v" + release.version);
         titleLabel.getStyleClass().add("dialog-title");
-        titleLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 19px; -fx-font-weight: 800;");
+        titleLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 19px; -fx-font-weight: 800;");
 
-        Label subtitleLabel = new Label("Current Version: v" + UpdateService.CURRENT_VERSION + "  •  Repository: " + UpdateService.GITHUB_REPO);
-        subtitleLabel.setStyle("-fx-text-fill: -color-primary; -fx-font-size: 13px; -fx-font-weight: 700;");
+        Label subtitleLabel =
+                new Label(
+                        "Current Version: v"
+                                + UpdateService.CURRENT_VERSION
+                                + "  •  Repository: "
+                                + UpdateService.GITHUB_REPO);
+        subtitleLabel.setStyle(
+                "-fx-text-fill: -color-primary; -fx-font-size: 13px; -fx-font-weight: 700;");
         headerBox.getChildren().addAll(titleLabel, subtitleLabel);
 
         // Release notes box
         VBox notesBox = new VBox(8);
         Label notesHeader = new Label("Release Notes");
-        notesHeader.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-font-weight: 700;");
+        notesHeader.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-font-weight: 700;");
 
         Label notesContent = new Label(release.releaseNotes);
         notesContent.setWrapText(true);
-        notesContent.setStyle("-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px; -fx-line-spacing: 1.3;");
+        notesContent.setStyle(
+                "-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px; -fx-line-spacing: 1.3;");
 
         ScrollPane scrollPane = new ScrollPane(notesContent);
         scrollPane.setFitToWidth(true);
@@ -83,7 +96,8 @@ public class UpdateDialog {
         progressBox.setManaged(false);
 
         Label statusLabel = new Label("Downloading update...");
-        statusLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 12.5px; -fx-font-weight: 700;");
+        statusLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 12.5px; -fx-font-weight: 700;");
 
         ProgressBar progressBar = new ProgressBar(0.0);
         progressBar.setMaxWidth(Double.MAX_VALUE);
@@ -100,31 +114,36 @@ public class UpdateDialog {
 
         Button updateBtn = new Button("Download & Install");
         updateBtn.getStyleClass().add("btn-primary");
-        updateBtn.setOnAction(e -> {
-            cancelBtn.setDisable(true);
-            updateBtn.setDisable(true);
-            progressBox.setVisible(true);
-            progressBox.setManaged(true);
-            stage.sizeToScene();
+        updateBtn.setOnAction(
+                e -> {
+                    cancelBtn.setDisable(true);
+                    updateBtn.setDisable(true);
+                    progressBox.setVisible(true);
+                    progressBox.setManaged(true);
+                    stage.sizeToScene();
 
-            UpdateService.downloadAndInstallAsync(release,
-                progress -> {
-                    progressBar.setProgress(progress);
-                    int pct = (int) (progress * 100);
-                    statusLabel.setText("Downloading " + release.assetName + " (" + pct + "%)...");
-                },
-                () -> {
-                    statusLabel.setText("Launching installer...");
-                },
-                err -> {
-                    cancelBtn.setDisable(false);
-                    updateBtn.setDisable(false);
-                    progressBox.setVisible(false);
-                    progressBox.setManaged(false);
-                    showMessageDialog("Update Failed", "Failed to download update:\n" + err.getMessage(), isLightTheme);
-                }
-            );
-        });
+                    UpdateService.downloadAndInstallAsync(
+                            release,
+                            progress -> {
+                                progressBar.setProgress(progress);
+                                int pct = (int) (progress * 100);
+                                statusLabel.setText(
+                                        "Downloading " + release.assetName + " (" + pct + "%)...");
+                            },
+                            () -> {
+                                statusLabel.setText("Launching installer...");
+                            },
+                            err -> {
+                                cancelBtn.setDisable(false);
+                                updateBtn.setDisable(false);
+                                progressBox.setVisible(false);
+                                progressBox.setManaged(false);
+                                showMessageDialog(
+                                        "Update Failed",
+                                        "Failed to download update:\n" + err.getMessage(),
+                                        isLightTheme);
+                            });
+                });
 
         buttonBox.getChildren().addAll(cancelBtn, updateBtn);
 
@@ -132,8 +151,10 @@ public class UpdateDialog {
 
         Scene scene = new Scene(root, 480, 340);
         try {
-            scene.getStylesheets().add(UpdateDialog.class.getResource("/css/styles.css").toExternalForm());
-        } catch (Exception ignored) {}
+            scene.getStylesheets()
+                    .add(UpdateDialog.class.getResource("/css/styles.css").toExternalForm());
+        } catch (Exception ignored) {
+        }
         stage.setScene(scene);
 
         stage.showAndWait();
@@ -145,8 +166,12 @@ public class UpdateDialog {
         stage.setTitle(title);
         stage.setResizable(false);
         try {
-            stage.getIcons().add(new javafx.scene.image.Image(UpdateDialog.class.getResourceAsStream("/images/logo.png")));
-        } catch (Exception ignored) {}
+            stage.getIcons()
+                    .add(
+                            new javafx.scene.image.Image(
+                                    UpdateDialog.class.getResourceAsStream("/images/logo.png")));
+        } catch (Exception ignored) {
+        }
 
         VBox root = new VBox(18);
         root.setPadding(new Insets(24));
@@ -164,12 +189,14 @@ public class UpdateDialog {
         iconLabel.setGraphic(com.dailydash.util.IconUtil.getIcon("INFO", 22));
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("dialog-title");
-        titleLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 18px; -fx-font-weight: 800;");
+        titleLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 18px; -fx-font-weight: 800;");
         headerBox.getChildren().addAll(iconLabel, titleLabel);
 
         Label msgLabel = new Label(message);
         msgLabel.setWrapText(true);
-        msgLabel.setStyle("-fx-text-fill: -color-on-surface-variant; -fx-font-size: 14px; -fx-line-spacing: 1.3;");
+        msgLabel.setStyle(
+                "-fx-text-fill: -color-on-surface-variant; -fx-font-size: 14px; -fx-line-spacing: 1.3;");
 
         HBox buttonBox = new HBox();
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
@@ -183,8 +210,10 @@ public class UpdateDialog {
 
         Scene scene = new Scene(root, 400, 200);
         try {
-            scene.getStylesheets().add(UpdateDialog.class.getResource("/css/styles.css").toExternalForm());
-        } catch (Exception ignored) {}
+            scene.getStylesheets()
+                    .add(UpdateDialog.class.getResource("/css/styles.css").toExternalForm());
+        } catch (Exception ignored) {
+        }
         stage.setScene(scene);
         stage.showAndWait();
     }

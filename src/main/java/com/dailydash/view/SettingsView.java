@@ -12,7 +12,7 @@
  * Strictly excludes Email, Collaboration, and Help features per user requirements.
  *
  * @since 08/07/2026
- * @updated 08/07/2026
+ * @updated 14/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
@@ -41,7 +41,8 @@ public class SettingsView {
         VBox headerBox = new VBox(4);
         Label title = new Label("Workspace Settings");
         title.getStyleClass().add("page-title");
-        Label subtitle = new Label("Customize visual appearance, color themes, and workspace data.");
+        Label subtitle =
+                new Label("Customize visual appearance, color themes, and workspace data.");
         subtitle.getStyleClass().add("page-subtitle");
         headerBox.getChildren().addAll(title, subtitle);
 
@@ -62,23 +63,28 @@ public class SettingsView {
         themeCombo.getItems().addAll("Syntactic Dark (Default)", "Syntactic Light");
 
         String currentTheme = dataService.getSetting("theme", "dark");
-        themeCombo.setValue("light".equals(currentTheme) ? "Syntactic Light" : "Syntactic Dark (Default)");
+        themeCombo.setValue(
+                "light".equals(currentTheme) ? "Syntactic Light" : "Syntactic Dark (Default)");
 
-        themeCombo.setOnAction(e -> {
-            boolean isLight = "Syntactic Light".equals(themeCombo.getValue());
-            dataService.setSetting("theme", isLight ? "light" : "dark");
-            onThemeChangeRequested.run();
-        });
+        themeCombo.setOnAction(
+                e -> {
+                    boolean isLight = "Syntactic Light".equals(themeCombo.getValue());
+                    dataService.setSetting("theme", isLight ? "light" : "dark");
+                    onThemeChangeRequested.run();
+                });
 
         themeRow.getChildren().addAll(themeLabel, themeCombo);
 
-        CheckBox compactCheck = new CheckBox("Compact Spacing Mode (Higher density lists and task cards)");
+        CheckBox compactCheck =
+                new CheckBox("Compact Spacing Mode (Higher density lists and task cards)");
         boolean compact = "true".equals(dataService.getSetting("compact_mode", "false"));
         compactCheck.setSelected(compact);
-        compactCheck.setOnAction(e -> {
-            dataService.setSetting("compact_mode", compactCheck.isSelected() ? "true" : "false");
-            onThemeChangeRequested.run();
-        });
+        compactCheck.setOnAction(
+                e -> {
+                    dataService.setSetting(
+                            "compact_mode", compactCheck.isSelected() ? "true" : "false");
+                    onThemeChangeRequested.run();
+                });
 
         appearBox.getChildren().addAll(appearTitle, themeRow, compactCheck);
 
@@ -93,16 +99,20 @@ public class SettingsView {
         HBox clearRow = new HBox(16);
         clearRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label clearDesc = new Label("Purge completed tasks from the active board to keep columns clutter-free.");
+        Label clearDesc =
+                new Label(
+                        "Purge completed tasks from the active board to keep columns clutter-free.");
         clearDesc.getStyleClass().add("settings-desc");
 
         Button clearDoneBtn = new Button("Archive Completed Tasks");
         clearDoneBtn.getStyleClass().add("secondary-btn");
         clearDoneBtn.setGraphic(com.dailydash.util.IconUtil.getIcon("ARCHIVE", 14));
-        clearDoneBtn.setOnAction(e -> {
-            boolean isLight = "light".equals(dataService.getSetting("theme", "dark"));
-            com.dailydash.view.UpdateDialog.showMessageDialog("Archive Completed", "Completed tasks archived successfully.", isLight);
-        });
+        clearDoneBtn.setOnAction(
+                e -> {
+                    boolean isLight = "light".equals(dataService.getSetting("theme", "dark"));
+                    com.dailydash.view.UpdateDialog.showMessageDialog(
+                            "Archive Completed", "Completed tasks archived successfully.", isLight);
+                });
 
         clearRow.getChildren().addAll(clearDesc, clearDoneBtn);
         dataBox.getChildren().addAll(dataTitle, clearRow);
@@ -119,31 +129,39 @@ public class SettingsView {
         updateRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox updateInfo = new VBox(4);
-        Label verLabel = new Label("Current Version: v" + com.dailydash.service.UpdateService.CURRENT_VERSION);
-        verLabel.setStyle("-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-font-weight: 700;");
-        Label repoLabel = new Label("Checking releases from GitHub (" + com.dailydash.service.UpdateService.GITHUB_REPO + ")");
+        Label verLabel =
+                new Label(
+                        "Current Version: v" + com.dailydash.service.UpdateService.CURRENT_VERSION);
+        verLabel.setStyle(
+                "-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-font-weight: 700;");
+        Label repoLabel =
+                new Label(
+                        "Checking releases from GitHub ("
+                                + com.dailydash.service.UpdateService.GITHUB_REPO
+                                + ")");
         repoLabel.setStyle("-fx-text-fill: -color-on-surface-variant; -fx-font-size: 12px;");
         updateInfo.getChildren().addAll(verLabel, repoLabel);
 
         Button checkBtn = new Button("Check for Updates");
         checkBtn.getStyleClass().add("primary-btn");
-        checkBtn.setOnAction(e -> {
-            checkBtn.setText("Checking...");
-            checkBtn.setDisable(true);
-            boolean isLight = "light".equals(dataService.getSetting("theme", "dark"));
-            com.dailydash.service.UpdateService.checkForUpdatesAsync(
-                release -> {
-                    checkBtn.setText("Check for Updates");
-                    checkBtn.setDisable(false);
-                    com.dailydash.view.UpdateDialog.show(release, isLight);
-                },
-                msg -> {
-                    checkBtn.setText("Check for Updates");
-                    checkBtn.setDisable(false);
-                    com.dailydash.view.UpdateDialog.showMessageDialog("Update Status", msg, isLight);
-                }
-            );
-        });
+        checkBtn.setOnAction(
+                e -> {
+                    checkBtn.setText("Checking...");
+                    checkBtn.setDisable(true);
+                    boolean isLight = "light".equals(dataService.getSetting("theme", "dark"));
+                    com.dailydash.service.UpdateService.checkForUpdatesAsync(
+                            release -> {
+                                checkBtn.setText("Check for Updates");
+                                checkBtn.setDisable(false);
+                                com.dailydash.view.UpdateDialog.show(release, isLight);
+                            },
+                            msg -> {
+                                checkBtn.setText("Check for Updates");
+                                checkBtn.setDisable(false);
+                                com.dailydash.view.UpdateDialog.showMessageDialog(
+                                        "Update Status", msg, isLight);
+                            });
+                });
 
         updateRow.getChildren().addAll(updateInfo, checkBtn);
         updateBox.getChildren().addAll(updateTitle, updateRow);
