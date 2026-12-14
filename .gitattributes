@@ -12,6 +12,11 @@
 *.md text eol=lf
 *.txt text eol=lf
 
+# Shell scripts must stay LF or they break on Linux/CI; Windows batch stays CRLF
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
 # Denote binary files which should not be modified
 *.db binary
 *.png binary
