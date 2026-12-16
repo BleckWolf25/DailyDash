@@ -12,7 +12,7 @@
  * and if a newer version is available, it downloads the release asset and launches the installer.
  *
  * @since 09/07/2026
- * @updated 15/12/2026
+ * @updated 16/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.service;
@@ -34,7 +34,7 @@ import javafx.application.Platform;
 // ---------- CLASS: UpdateService
 public class UpdateService {
 
-    public static final String CURRENT_VERSION = "1.0.2";
+    public static final String CURRENT_VERSION = "1.0.3";
     public static final String GITHUB_REPO = "BleckWolf25/DailyDash";
     private static final String LATEST_RELEASE_URL =
             "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";

@@ -6,7 +6,7 @@
 
     <groupId>com.dailydash</groupId>
     <artifactId>dailydash</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
     <name>DailyDash</name>
     <description>A simple, offline, personal Board Task Manager.</description>
 
