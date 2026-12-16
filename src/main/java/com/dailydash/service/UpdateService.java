@@ -18,6 +18,7 @@
 package com.dailydash.service;
 
 // ---------- IMPORTS
+import java.awt.Desktop;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -309,16 +310,22 @@ public class UpdateService {
     /**
      * Opens a URL in the system default browser. Used when no platform installer
      * asset exists for the current OS and the user must download manually.
+     *
+     * <p>Uses {@link Desktop#browse} instead of launching a shell command so no
+     * remote-controlled string ever reaches a command line. Only http(s) URLs
+     * are accepted; anything else is ignored.
      */
     public static void openInBrowser(String url) {
         try {
-            String os = System.getProperty("os.name", "").toLowerCase();
-            if (os.contains("win")) {
-                new ProcessBuilder("cmd", "/c", "start", "", url).start();
-            } else if (os.contains("mac")) {
-                new ProcessBuilder("open", url).start();
-            } else {
-                new ProcessBuilder("xdg-open", url).start();
+            URI uri = URI.create(url);
+            String scheme = uri.getScheme();
+            if (scheme == null
+                    || (!scheme.equalsIgnoreCase("https") && !scheme.equalsIgnoreCase("http"))) {
+                return;
+            }
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(uri);
             }
         } catch (Exception ignored) {
             // Browser launch is best-effort; the URL is also in the release dialog.
