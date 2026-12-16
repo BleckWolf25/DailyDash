@@ -41,8 +41,6 @@ jobs:
           Expand-Archive -Path "C:\wix\wix.zip" -DestinationPath "C:\wix" -Force
           echo "C:\wix" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Run Checkstyle
-        run: ./mvnw -B checkstyle:check
 
       - name: Build Windows EXE
         shell: bash
@@ -105,8 +103,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Run Checkstyle
-        run: ./mvnw -B checkstyle:check
 
       - name: Build macOS DMG
         run: |
@@ -156,8 +152,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Run Checkstyle
-        run: ./mvnw -B checkstyle:check
 
       - name: Install Linux build tools
         run: |

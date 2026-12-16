@@ -319,8 +319,10 @@ public class UpdateService {
         try {
             URI uri = URI.create(url);
             String scheme = uri.getScheme();
-            if (scheme == null
-                    || (!scheme.equalsIgnoreCase("https") && !scheme.equalsIgnoreCase("http"))) {
+            String host = uri.getHost();
+            // Only ever open the known releases host: prevents a tampered release
+            // payload from pointing the user at a phishing site (CWE-601).
+            if (!"https".equalsIgnoreCase(scheme) || !"github.com".equalsIgnoreCase(host)) {
                 return;
             }
             if (Desktop.isDesktopSupported()
