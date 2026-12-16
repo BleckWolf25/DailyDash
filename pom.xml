@@ -6,7 +6,7 @@
 
     <groupId>com.dailydash</groupId>
     <artifactId>dailydash</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <name>DailyDash</name>
     <description>A simple, offline, personal Board Task Manager.</description>
 
@@ -250,6 +250,23 @@
                 <version>3.1.0</version>
                 <executions>
                     <execution>
+                        <id>unlock-jpackage-outputs</id>
+                        <phase>pre-clean</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <!-- Runs before clean:clean so the read-only branded exe never
+                                     blocks "mvnw clean" locally. -->
+                                <exec executable="cmd" osfamily="windows" failonerror="false">
+                                    <arg value="/c"/>
+                                    <arg value="attrib -r /s /d &quot;${project.build.directory}\dist\*&quot;"/>
+                                </exec>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>clear-jpackage-outputs</id>
                         <phase>validate</phase>
                         <goals>
@@ -269,9 +286,13 @@
                                     <arg value="attrib -r /s /d &quot;${project.build.directory}\dist\*&quot;"/>
                                 </exec>
                                 <delete dir="${project.build.directory}/dist/DailyDash" failonerror="true"/>
-                                <delete>
+                                <!-- Only remove this run's own bundle type (exe/msi/dmg/pkg/app-image).
+                                     Deleting every DailyDash-* file would wipe installers produced by
+                                     earlier CI steps of the same job (e.g. EXE deleted when the MSI
+                                     build starts), leaving the release with missing artifacts. -->
+                                <delete failonerror="false" quiet="true">
                                     <fileset dir="${project.build.directory}/dist"
-                                             includes="DailyDash-${project.version}*"/>
+                                             includes="DailyDash-${project.version}.${jpackage.type}"/>
                                 </delete>
                             </target>
                         </configuration>

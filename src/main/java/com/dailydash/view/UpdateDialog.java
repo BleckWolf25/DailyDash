@@ -1,7 +1,7 @@
 /**
  * @file UpdateDialog.java
  *
- * @version 1.0.0
+ * @version 1.1.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -11,7 +11,7 @@
  * Modal dialog for showing update information with download progress tracking and installation handling.
  *
  * @since 08/07/2026
- * @updated 14/12/2026
+ * @updated 15/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
@@ -112,10 +112,18 @@ public class UpdateDialog {
         cancelBtn.getStyleClass().add("btn-secondary");
         cancelBtn.setOnAction(e -> stage.close());
 
-        Button updateBtn = new Button("Download & Install");
+        Button updateBtn =
+                new Button(release.directDownload ? "Download & Install" : "Open Releases Page");
         updateBtn.getStyleClass().add("btn-primary");
         updateBtn.setOnAction(
                 e -> {
+                    if (!release.directDownload) {
+                        // No installer asset for this platform: send the user to the
+                        // releases page in their browser instead of a fake install.
+                        UpdateService.openInBrowser(release.downloadUrl);
+                        stage.close();
+                        return;
+                    }
                     cancelBtn.setDisable(true);
                     updateBtn.setDisable(true);
                     progressBox.setVisible(true);

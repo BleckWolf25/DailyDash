@@ -1,7 +1,7 @@
 /**
  * @file UpdateService.java
  *
- * @version 1.0.0
+ * @version 1.1.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -12,7 +12,7 @@
  * and if a newer version is available, it downloads the release asset and launches the installer.
  *
  * @since 09/07/2026
- * @updated 14/12/2026
+ * @updated 15/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.service;
@@ -33,7 +33,7 @@ import javafx.application.Platform;
 // ---------- CLASS: UpdateService
 public class UpdateService {
 
-    public static final String CURRENT_VERSION = "1.0.0";
+    public static final String CURRENT_VERSION = "1.0.2";
     public static final String GITHUB_REPO = "BleckWolf25/DailyDash";
     private static final String LATEST_RELEASE_URL =
             "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
@@ -45,17 +45,22 @@ public class UpdateService {
         public final String downloadUrl;
         public final String assetName;
 
+        /** True when a platform installer asset was found; false when downloadUrl is only the releases web page. */
+        public final boolean directDownload;
+
         public ReleaseInfo(
                 String version,
                 String tagName,
                 String releaseNotes,
                 String downloadUrl,
-                String assetName) {
+                String assetName,
+                boolean directDownload) {
             this.version = version;
             this.tagName = tagName;
             this.releaseNotes = releaseNotes;
             this.downloadUrl = downloadUrl;
             this.assetName = assetName;
+            this.directDownload = directDownload;
         }
     }
 
@@ -155,13 +160,16 @@ public class UpdateService {
             }
         }
 
-        // If no OS specific asset found, fallback to GitHub releases page URL
+        // If no OS specific asset found, fallback to GitHub releases page URL.
+        // directDownload stays false so the UI offers "Open Releases Page" in the
+        // browser instead of trying to download and launch an HTML page.
         if (downloadUrl == null) {
             downloadUrl = "https://github.com/" + GITHUB_REPO + "/releases/latest";
             assetName = "GitHub-Release";
+            return new ReleaseInfo(cleanVersion, tagName, body, downloadUrl, assetName, false);
         }
 
-        return new ReleaseInfo(cleanVersion, tagName, body, downloadUrl, assetName);
+        return new ReleaseInfo(cleanVersion, tagName, body, downloadUrl, assetName, true);
     }
 
     private static String extractJsonField(String json, String field) {
@@ -296,5 +304,24 @@ public class UpdateService {
                     Platform.exit();
                     System.exit(0);
                 });
+    }
+
+    /**
+     * Opens a URL in the system default browser. Used when no platform installer
+     * asset exists for the current OS and the user must download manually.
+     */
+    public static void openInBrowser(String url) {
+        try {
+            String os = System.getProperty("os.name", "").toLowerCase();
+            if (os.contains("win")) {
+                new ProcessBuilder("cmd", "/c", "start", "", url).start();
+            } else if (os.contains("mac")) {
+                new ProcessBuilder("open", url).start();
+            } else {
+                new ProcessBuilder("xdg-open", url).start();
+            }
+        } catch (Exception ignored) {
+            // Browser launch is best-effort; the URL is also in the release dialog.
+        }
     }
 }
