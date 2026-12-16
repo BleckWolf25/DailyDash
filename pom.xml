@@ -294,6 +294,22 @@
                                     <fileset dir="${project.build.directory}/dist"
                                              includes="DailyDash-${project.version}.${jpackage.type}"/>
                                 </delete>
+                                <!-- Linux bundles use jpackage's lowercase package naming
+                                     (dailydash_1.0.2_amd64.deb, dailydash-1.0.2-1.x86_64.rpm),
+                                     which never matched the old glob; clean only the current
+                                     bundle type so Linux rebuilds are idempotent without
+                                     touching installers from earlier CI steps. -->
+                                <condition property="jpackage.cleanup.linux" value="dailydash_${project.version}_*.deb">
+                                    <equals arg1="${jpackage.type}" arg2="deb"/>
+                                </condition>
+                                <condition property="jpackage.cleanup.linux" value="dailydash-${project.version}-*.rpm">
+                                    <equals arg1="${jpackage.type}" arg2="rpm"/>
+                                </condition>
+                                <property name="jpackage.cleanup.linux" value="zzz-no-match"/>
+                                <delete failonerror="false" quiet="true">
+                                    <fileset dir="${project.build.directory}/dist"
+                                             includes="${jpackage.cleanup.linux}"/>
+                                </delete>
                             </target>
                         </configuration>
                     </execution>
