@@ -83,6 +83,56 @@
     -color-on-error-container:     #93000a;
 }
 
+/* ---------- CUSTOM WINDOW TITLE BAR ---------- */
+.custom-titlebar {
+    -fx-background-color: -color-surface-container-low;
+    background-color: -color-surface-container-low;
+    -fx-border-color: transparent transparent -color-outline-variant transparent;
+    border-color: transparent transparent -color-outline-variant transparent;
+    -fx-border-width: 0 0 1 0;
+    border-width: 0 0 1 0;
+}
+
+.custom-titlebar-title {
+    -fx-text-fill: -color-on-surface;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+}
+
+.titlebar-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-text-fill: -color-on-surface-variant;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 0;
+    -fx-min-width: 46px;
+    -fx-min-height: 36px;
+    -fx-pref-width: 46px;
+    -fx-pref-height: 36px;
+    -fx-cursor: hand;
+}
+
+.titlebar-button:hover {
+    -fx-background-color: -color-surface-container-high;
+    -fx-text-fill: -color-on-surface;
+}
+
+.titlebar-button:pressed {
+    -fx-background-color: -color-surface-container-highest;
+}
+
+.titlebar-close:hover {
+    -fx-background-color: #d83b3b;
+    -fx-text-fill: #ffffff;
+}
+
+.titlebar-close:pressed {
+    -fx-background-color: #b32626;
+    -fx-text-fill: #ffffff;
+}
+
 /* ---------- TOP NAVIGATION ---------- */
 .top-bar {
     -fx-background-color: -color-surface-container-low;
@@ -1026,6 +1076,17 @@
     -fx-text-fill: -color-primary;
     -fx-font-weight: bold;
     font-weight: bold;
+}
+
+.md-link {
+    -fx-text-fill: -color-primary;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-underline: true;
+}
+
+.md-link:hover {
+    -fx-text-fill: -color-secondary;
 }
 
 .md-text, .md-empty-text {

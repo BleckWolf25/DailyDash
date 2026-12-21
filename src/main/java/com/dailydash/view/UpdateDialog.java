@@ -1,7 +1,7 @@
 /**
  * @file UpdateDialog.java
  *
- * @version 1.1.0
+ * @version 1.2.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -11,13 +11,14 @@
  * Modal dialog for showing update information with download progress tracking and installation handling.
  *
  * @since 08/07/2026
- * @updated 15/12/2026
+ * @updated 21/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.view;
 
 // ---------- IMPORTS
 import com.dailydash.service.UpdateService;
+import com.dailydash.util.MarkdownRenderer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -79,14 +80,13 @@ public class UpdateDialog {
         notesHeader.setStyle(
                 "-fx-text-fill: -color-on-surface; -fx-font-size: 13.5px; -fx-font-weight: 700;");
 
-        Label notesContent = new Label(release.releaseNotes);
-        notesContent.setWrapText(true);
-        notesContent.setStyle(
-                "-fx-text-fill: -color-on-surface-variant; -fx-font-size: 13px; -fx-line-spacing: 1.3;");
+        // Release notes come from GitHub as Markdown, so render them instead of showing raw syntax.
+        VBox notesContent = MarkdownRenderer.render(release.releaseNotes);
+        notesContent.getStyleClass().add("markdown-container");
 
         ScrollPane scrollPane = new ScrollPane(notesContent);
         scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(130);
+        scrollPane.setPrefHeight(150);
         scrollPane.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
         notesBox.getChildren().addAll(notesHeader, scrollPane);
 
@@ -157,7 +157,7 @@ public class UpdateDialog {
 
         root.getChildren().addAll(headerBox, notesBox, progressBox, buttonBox);
 
-        Scene scene = new Scene(root, 480, 340);
+        Scene scene = new Scene(root, 520, 380);
         try {
             scene.getStylesheets()
                     .add(UpdateDialog.class.getResource("/css/styles.css").toExternalForm());

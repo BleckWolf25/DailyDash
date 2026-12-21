@@ -1,7 +1,7 @@
 /**
  * @file UpdateService.java
  *
- * @version 1.1.0
+ * @version 1.2.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -12,7 +12,7 @@
  * and if a newer version is available, it downloads the release asset and launches the installer.
  *
  * @since 09/07/2026
- * @updated 16/12/2026
+ * @updated 21/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.service;
@@ -22,11 +22,13 @@ import java.awt.Desktop;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import javafx.application.Platform;
@@ -34,10 +36,29 @@ import javafx.application.Platform;
 // ---------- CLASS: UpdateService
 public class UpdateService {
 
-    public static final String CURRENT_VERSION = "1.0.3";
+    public static final String CURRENT_VERSION = loadCurrentVersion();
     public static final String GITHUB_REPO = "BleckWolf25/DailyDash";
     private static final String LATEST_RELEASE_URL =
             "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
+
+    /** Maximum number of HTTP redirects followed while downloading a release asset. */
+    private static final int MAX_REDIRECTS = 5;
+
+    private static String loadCurrentVersion() {
+        // version.properties is filtered from pom.xml at build time, so the app version
+        // can never drift from the packaged installer version again.
+        try (InputStream in = UpdateService.class.getResourceAsStream("/version.properties")) {
+            if (in == null) {
+                return "0.0.0";
+            }
+            Properties props = new Properties();
+            props.load(in);
+            String version = props.getProperty("app.version", "").trim();
+            return version.isEmpty() ? "0.0.0" : version;
+        } catch (IOException e) {
+            return "0.0.0";
+        }
+    }
 
     public static class ReleaseInfo {
         public final String version;
@@ -226,6 +247,41 @@ public class UpdateService {
     }
 
     /**
+     * Opens a connection to the given URL and follows redirects (GitHub release assets
+     * redirect to a separate download host). Returns a connection with an HTTP 200 response.
+     */
+    private static HttpURLConnection openFollowingRedirects(String urlString) throws IOException {
+        URL url = URI.create(urlString).toURL();
+        for (int redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestProperty("User-Agent", "DailyDash-App");
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            int status = conn.getResponseCode();
+            if (status == HttpURLConnection.HTTP_MOVED_TEMP
+                    || status == HttpURLConnection.HTTP_MOVED_PERM
+                    || status == HttpURLConnection.HTTP_SEE_OTHER
+                    || status == 307
+                    || status == 308) {
+                String location = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (location == null || location.isBlank()) {
+                    throw new IOException("Redirect without Location header (" + status + ")");
+                }
+                url = URI.create(url.toString()).resolve(location).toURL();
+                continue;
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                conn.disconnect();
+                throw new IOException("Server returned HTTP " + status + " for " + url);
+            }
+            return conn;
+        }
+        throw new IOException("Too many redirects while downloading the update");
+    }
+
+    /**
      * Downloads the release asset and launches the installer.
      */
     public static void downloadAndInstallAsync(
@@ -236,34 +292,24 @@ public class UpdateService {
         Thread thread =
                 new Thread(
                         () -> {
+                            File targetFile = null;
                             try {
-                                URL url = URI.create(release.downloadUrl).toURL();
-                                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                                conn.setRequestProperty("User-Agent", "DailyDash-App");
-                                conn.setInstanceFollowRedirects(true);
-                                conn.connect();
+                                HttpURLConnection conn =
+                                        openFollowingRedirects(release.downloadUrl);
+                                int contentLength =
+                                        conn.getContentLengthLong() > Integer.MAX_VALUE
+                                                ? -1
+                                                : conn.getContentLength();
 
-                                int status = conn.getResponseCode();
-                                if (status == HttpURLConnection.HTTP_MOVED_TEMP
-                                        || status == HttpURLConnection.HTTP_MOVED_PERM
-                                        || status == HttpURLConnection.HTTP_SEE_OTHER) {
-                                    String newUrl = conn.getHeaderField("Location");
-                                    url = URI.create(newUrl).toURL();
-                                    conn = (HttpURLConnection) url.openConnection();
-                                    conn.setRequestProperty("User-Agent", "DailyDash-App");
-                                    conn.connect();
-                                }
-
-                                int contentLength = conn.getContentLength();
                                 File tempDir = new File(System.getProperty("java.io.tmpdir"));
-                                File targetFile = new File(tempDir, release.assetName);
+                                targetFile = new File(tempDir, release.assetName);
 
+                                long totalRead = 0;
                                 try (InputStream in =
                                                 new BufferedInputStream(conn.getInputStream());
                                         FileOutputStream out = new FileOutputStream(targetFile)) {
 
                                     byte[] buffer = new byte[8192];
-                                    long totalRead = 0;
                                     int read;
                                     while ((read = in.read(buffer)) != -1) {
                                         out.write(buffer, 0, read);
@@ -274,15 +320,34 @@ public class UpdateService {
                                                     () -> progressCallback.accept(progress));
                                         }
                                     }
+                                    out.flush();
+                                }
+
+                                if (totalRead <= 0) {
+                                    throw new IOException("Downloaded installer is empty");
+                                }
+                                if (contentLength > 0 && totalRead != contentLength) {
+                                    throw new IOException(
+                                            "Download incomplete ("
+                                                    + totalRead
+                                                    + " of "
+                                                    + contentLength
+                                                    + " bytes). The installer was not started.");
                                 }
 
                                 Platform.runLater(() -> progressCallback.accept(1.0));
 
+                                // Report the hand-off before the app closes itself.
+                                Platform.runLater(onSuccess);
+
                                 // Launch installer
                                 launchInstaller(targetFile);
-
-                                Platform.runLater(onSuccess);
                             } catch (Exception e) {
+                                if (targetFile != null && targetFile.exists()) {
+                                    // Never leave a partial installer behind for the next attempt.
+                                    //noinspection ResultOfMethodCallIgnored
+                                    targetFile.delete();
+                                }
                                 Platform.runLater(() -> onError.accept(e));
                             }
                         });

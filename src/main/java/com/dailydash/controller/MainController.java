@@ -1,7 +1,7 @@
 /**
  * @file MainController.java
  *
- * @version 1.0.0
+ * @version 1.1.0
  * @author BleckWolf25
  * @license MIT
  *
@@ -11,7 +11,7 @@
  * Handles UI events, filters, drag-and-drop, theme configuration, and multiple-project boards.
  *
  * @since 07/07/2026
- * @updated 14/12/2026
+ * @updated 21/12/2026
  */
 // ---------- PACKAGE
 package com.dailydash.controller;
@@ -82,6 +82,7 @@ public class MainController {
     private TaskDataService dataService;
     private AutomationEngine automationEngine;
     private boolean isLightTheme = false;
+    private boolean startupUpdateCheckDone = false;
 
     @FXML
     public void initialize() {
@@ -95,6 +96,7 @@ public class MainController {
 
         // 2. Setup Projects
         initializeProjects();
+        checkForUpdatesOnStartup();
 
         // 3. Setup Master Filter
         masterFilteredList = new FilteredList<>(taskList.getTasks(), p -> true);
@@ -293,8 +295,16 @@ public class MainController {
                                 updateFilters();
                             }
                         });
+    }
 
-        // Silent automatic startup check for GitHub release updates
+    //
+    // Silent automatic startup check for GitHub release updates. Runs once per launch so
+    // dismissing the dialog with "Later" does not bring it back on later board actions.
+    private void checkForUpdatesOnStartup() {
+        if (startupUpdateCheckDone) {
+            return;
+        }
+        startupUpdateCheckDone = true;
         com.dailydash.service.UpdateService.checkForUpdatesAsync(
                 release -> com.dailydash.view.UpdateDialog.show(release, isLightTheme), msg -> {});
     }
